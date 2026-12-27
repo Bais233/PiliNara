@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/grpc/reply.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/models/reply_settings.dart';
@@ -101,7 +102,7 @@ class _ReplySettingState extends State<ReplySetting> {
             children: [
               const Text('Lv0'),
               Expanded(
-                child: Slider(
+                child: WinSlider(
                   min: 0,
                   max: 6,
                   divisions: 6,

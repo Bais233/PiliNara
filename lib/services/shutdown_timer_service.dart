@@ -2,6 +2,7 @@
 
 import 'dart:async' show Timer;
 
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/widgets/menu_row.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
@@ -312,7 +313,7 @@ class ShutdownTimerService {
                         trailing: Transform.scale(
                           alignment: .centerRight,
                           scale: 0.8,
-                          child: Switch(
+                          child: WinSwitch(
                             value: _waitUntilCompleted,
                             onChanged: onChanged,
                           ),

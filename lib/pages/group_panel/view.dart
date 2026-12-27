@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/member.dart';
 import 'package:PiliPlus/models/member/tags.dart';
@@ -104,7 +105,7 @@ class _GroupPanelState extends State<GroupPanel> {
                   trailing: Transform.scale(
                     scale: 0.9,
                     alignment: .centerRight,
-                    child: Checkbox(
+                    child: WinCheckbox(
                       value: tags.contains(item.tagid),
                       onChanged: (_) => onTap(),
                     ),

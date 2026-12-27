@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/grpc/bilibili/app/im/v1.pb.dart'
     show SelectItem, Setting, SettingSwitch;
 import 'package:material_ui/material_ui.dart';
@@ -52,7 +53,7 @@ class ImSettingsItem extends StatelessWidget {
         trailing: Transform.scale(
           alignment: Alignment.centerRight,
           scale: 0.8,
-          child: Switch(
+          child: WinSwitch(
             value: item.switch_1.switchOn,
             onChanged: (value) => onChanged(),
           ),

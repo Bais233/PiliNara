@@ -5,6 +5,7 @@ import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart'
     show routeObserver;
 import 'package:PiliPlus/common/widgets/selection_text.dart';
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/http/browser_ua.dart';
 import 'package:PiliPlus/main.dart' show webViewEnvironment;
 import 'package:PiliPlus/models/common/webview_menu_type.dart';
@@ -268,7 +269,7 @@ document.addEventListener('click', function(e) {
                 preferredSize: Size.zero,
                 child: Obx(
                   () => _progress.value < 1
-                      ? LinearProgressIndicator(value: _progress.value)
+                      ? WinProgress(value: _progress.value)
                       : const SizedBox.shrink(),
                 ),
               ),
@@ -356,7 +357,7 @@ document.addEventListener('click', function(e) {
                 preferredSize: Size.zero,
                 child: Obx(
                   () => _progress.value < 1
-                      ? LinearProgressIndicator(value: _progress.value)
+                      ? WinProgress(value: _progress.value)
                       : const SizedBox.shrink(),
                 ),
               ),

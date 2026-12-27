@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'dart:io';
 
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/http/browser_ua.dart';
 import 'package:PiliPlus/main.dart' show webViewEnvironment;
 import 'package:PiliPlus/pages/login/controller.dart';
@@ -204,7 +205,7 @@ class _WebLoginViewState extends State<WebLoginView>
               ),
               Obx(
                 () => _progress.value < 1
-                    ? LinearProgressIndicator(value: _progress.value)
+                    ? WinProgress(value: _progress.value)
                     : const SizedBox.shrink(),
               ),
             ],

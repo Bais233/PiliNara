@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models/common/rcmd_source.dart';
 import 'package:PiliPlus/pages/rcmd/controller.dart';
@@ -154,7 +155,7 @@ List<SettingsModel> get recommendSettings => [
             event.key == SettingBoxKey.rcmdSources ||
             event.key == SettingBoxKey.removeBlockedRcmd,
       ),
-      builder: (_, _) => Switch(
+      builder: (_, _) => WinSwitch(
         value: Pref.removeBlockedRcmd,
         onChanged: Pref.rcmdSources.contains(RcmdSource.app)
             ? (value) {

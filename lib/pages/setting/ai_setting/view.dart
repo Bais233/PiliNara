@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/pages/setting/ai_setting/controller.dart';
 import 'package:PiliPlus/pages/setting/widgets/searchable_picker.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -699,7 +700,7 @@ class _ReasoningEffortSheetState extends State<_ReasoningEffortSheet> {
             AiSettingController.reasoningEffortLabel(_options[_index]),
             style: theme.textTheme.titleMedium,
           ),
-          Slider(
+          WinSlider(
             value: _value,
             max: (_options.length - 1).toDouble(),
             divisions: _options.length - 1,

@@ -7,6 +7,7 @@ import 'package:PiliPlus/common/widgets/custom_toast.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/common/widgets/scale_app.dart';
 import 'package:PiliPlus/common/widgets/scroll_behavior.dart';
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/models/common/theme/theme_color_type.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
@@ -357,6 +358,10 @@ class MyApp extends StatelessWidget {
     }
     // -----------------------------------------------------------------------
 
+    if (Platform.isWindows) {
+      child = WindowsControls(child: child!);
+    }
+
     if (uiScale != 1.0) {
       child = MediaQuery(
         data: mediaQuery.copyWith(
@@ -446,4 +451,31 @@ class _CustomHttpOverrides extends HttpOverrides {
     }
     return client;
   }
+}
+
+/// Watch only the desktop appearance preference. Keep the subscription stable
+/// while the window is being resized, and keep all routes mounted on changes.
+class WindowsControls extends StatefulWidget {
+  const WindowsControls({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<WindowsControls> createState() => _WindowsControlsState();
+}
+
+class _WindowsControlsState extends State<WindowsControls> {
+  late final _changes = GStorage.setting.watch(key: SettingBoxKey.windowsPrism);
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder(
+    stream: _changes,
+    builder: (context, _) => WindowsPrism(
+      enabled: GStorage.setting.get(
+        SettingBoxKey.windowsPrism,
+        defaultValue: true,
+      ),
+      child: widget.child,
+    ),
+  );
 }

@@ -9,6 +9,7 @@ import 'package:PiliPlus/common/widgets/dialog/report.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/marquee.dart';
 import 'package:PiliPlus/common/widgets/player_bar.dart';
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/http/danmaku.dart';
 import 'package:PiliPlus/http/danmaku_block.dart';
 import 'package:PiliPlus/http/live.dart';
@@ -1634,7 +1635,7 @@ class HeaderControlState extends State<HeaderControl>
             padding: sliderPadding,
             child: SliderTheme(
               data: sliderTheme,
-              child: Slider(
+              child: WinSlider(
                 min: min,
                 max: max,
                 value: value,

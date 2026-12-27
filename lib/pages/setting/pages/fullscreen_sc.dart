@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/extra_hittest_stack.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/models_new/live/live_superchat/item.dart';
 import 'package:PiliPlus/pages/live_room/superchat/superchat_card.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
@@ -108,7 +109,7 @@ class _FullScreenScState extends State<FullScreenSc> {
             Transform.scale(
               scale: 0.8,
               alignment: .centerRight,
-              child: Switch(
+              child: WinSwitch(
                 value: _enable,
                 onChanged: _onEnableChanged,
               ),

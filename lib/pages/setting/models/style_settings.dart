@@ -475,6 +475,14 @@ List<SettingsModel> get styleSettings => [
     defaultVal: false,
     onChanged: (value) => Get.find<MainController>().directExitOnBack = value,
   ),
+  if (Platform.isWindows)
+    const SwitchModel(
+      title: 'PrismUI 控件',
+      subtitle: '切换卡片反馈、开关、滑块与加载动画，保留当前布局',
+      leading: Icon(Icons.tune_rounded),
+      setKey: SettingBoxKey.windowsPrism,
+      defaultVal: true,
+    ),
   if (Platform.isAndroid)
     NormalModel(
       onTap: (context, setState) => Get.toNamed('/displayModeSetting'),

@@ -1,6 +1,7 @@
 import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
 import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/sponsor_block.dart';
@@ -238,7 +239,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
         trailing: Transform.scale(
           alignment: Alignment.centerRight,
           scale: 0.8,
-          child: Switch(
+          child: WinSwitch(
             value: _blockToast,
             onChanged: (val) => update(),
           ),
@@ -273,7 +274,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
         trailing: Transform.scale(
           alignment: Alignment.centerRight,
           scale: 0.8,
-          child: Switch(
+          child: WinSwitch(
             value: _blockTrack,
             onChanged: (val) => update(),
           ),
@@ -310,7 +311,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
         trailing: Transform.scale(
           alignment: Alignment.centerRight,
           scale: 0.8,
-          child: Switch(
+          child: WinSwitch(
             value: _blockSkipWhenSeekIntoSegment,
             onChanged: (val) => update(),
           ),

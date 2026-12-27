@@ -4,6 +4,7 @@ import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models_new/fav/fav_pgc/list.dart';
 import 'package:PiliPlus/pages/fav/pgc/controller.dart';
@@ -90,7 +91,7 @@ class _FavPgcChildPageState extends State<FavPgcChildPage>
                 ),
                 const SizedBox(width: 12),
                 Obx(
-                  () => Checkbox(
+                  () => WinCheckbox(
                     value: _favPgcController.allSelected.value,
                     onChanged: (value) {
                       _favPgcController.handleSelect(

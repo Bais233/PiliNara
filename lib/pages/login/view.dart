@@ -8,6 +8,7 @@ import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_insets_safe_area.dart';
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/pages/login/controller.dart';
 import 'package:PiliPlus/pages/login/web_login_view.dart';
@@ -321,7 +322,7 @@ class _LoginPageState extends State<LoginPage> {
         Row(
           children: [
             const SizedBox(width: 10),
-            Checkbox(
+            WinCheckbox(
               value: showPassword,
               onChanged: (value) => setState(() => showPassword = value!),
             ),

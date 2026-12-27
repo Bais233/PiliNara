@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -106,7 +107,7 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Slider(
+            child: WinSlider(
               value: _windowSeconds,
               min: 5,
               max: 40,
@@ -203,7 +204,7 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Slider(
+            child: WinSlider(
               value: _markThreshold,
               min: 1,
               max: 20,
@@ -239,7 +240,7 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Slider(
+              child: WinSlider(
                 value: _enlargeThreshold,
                 min: 2,
                 max: 20,
@@ -264,7 +265,7 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Slider(
+              child: WinSlider(
                 value: _enlargeLogBase,
                 min: 3,
                 max: 10,
@@ -345,7 +346,7 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Slider(
+            child: WinSlider(
               value: _representativePercent,
               min: 0,
               max: 100,
