@@ -1,0 +1,108 @@
+name: Verify Windows packages
+
+on:
+  # Only changes to this check trigger it automatically on the test branch.
+  push:
+    branches: [windows-prism]
+    paths: [.github/workflows/verify_windows_packages.yml]
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Windows x64 build run ID (leave empty to check the latest successful build)
+        type: string
+        required: false
+
+permissions:
+  actions: read
+
+jobs:
+  windows:
+    name: Install, compare and start Windows x64
+    if: github.repository == 'Bais233/PiliNara' && github.ref == 'refs/heads/windows-prism'
+    runs-on: windows-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Verify the Windows build and download its two artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_RUN: ${{ inputs.build_run }}
+        run: |
+          $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions"
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' }
+          $filter = 'branch=windows-prism&status=success&event=workflow_dispatch&per_page=1'
+          $runId = $env:REQUESTED_RUN
+          if (!$runId) {
+            $runs = Invoke-RestMethod "$api/workflows/win_x64.yml/runs?$filter" -Headers $headers
+            $runId = $runs.workflow_runs[0].id
+          }
+          if ($runId -notmatch '^\d+$') { throw 'Expected a successful Windows build run ID.' }
+          $build = Invoke-RestMethod "$api/runs/$runId" -Headers $headers
+          if ($build.conclusion -ne 'success' -or $build.event -ne 'workflow_dispatch' -or
+              $build.path -ne '.github/workflows/win_x64.yml' -or $build.head_branch -ne 'windows-prism' -or
+              $build.head_repository.full_name -ne $env:GITHUB_REPOSITORY) {
+            throw 'Unexpected source workflow or revision.'
+          }
+          Write-Host "Testing $($build.html_url) at $($build.head_sha)"
+          $list = (Invoke-RestMethod "$api/runs/$runId/artifacts" -Headers $headers).artifacts
+          foreach ($item in @('portable.zip', 'setup.exe')) {
+            $match = @($list | Where-Object { !$_.expired -and $_.name -like "PiliNara_windows_*_x64_$item" })
+            if ($match.Count -ne 1) { throw "Expected one $item" }
+            $file = $match[0]
+            Invoke-WebRequest "$api/artifacts/$($file.id)/zip" -Headers $headers -OutFile $item
+            $actual = (Get-FileHash $item -Algorithm SHA256).Hash
+            if ("sha256:$actual" -ne $file.digest -or (Get-Item $item).Length -ne $file.size_in_bytes) {
+              throw "Integrity check failed for $item"
+            }
+            Write-Host "Verified $($file.name) $actual"
+          }
+
+      - name: Compare installed files with the portable package
+        run: |
+          Expand-Archive -LiteralPath portable.zip -DestinationPath unpacked
+          $root = (Resolve-Path 'unpacked\PiliNara-Win').Path
+          $target = Join-Path $env:RUNNER_TEMP 'PiliNara-test'
+          $argsList = '/VERYSILENT /SUPPRESSMSGBOXES /SP- /NORESTART /NOICONS /DIR="' + $target + '"'
+          $setup = Start-Process -FilePath '.\setup.exe' -ArgumentList $argsList -PassThru
+          if (!$setup.WaitForExit(120000) -or $setup.ExitCode -ne 0) { throw "Installer failed: $($setup.ExitCode)" }
+          $files = @(Get-ChildItem $root -File -Recurse)
+          foreach ($file in $files) {
+            $name = [IO.Path]::GetRelativePath($root, $file.FullName)
+            $copy = Join-Path $target $name
+            if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) {
+              throw "Mismatched file: $name"
+            }
+          }
+          Write-Host "Installed $($files.Count) files matching the portable package."
+
+      - name: Launch both copies on the clean Windows runner
+        run: |
+          $portable = (Resolve-Path 'unpacked\PiliNara-Win').Path
+          $installed = Join-Path $env:RUNNER_TEMP 'PiliNara-test'
+          foreach ($root in @($portable, $installed)) {
+            $exe = Join-Path $root 'pilinara.exe'
+            $app = Start-Process -FilePath $exe -WorkingDirectory $root -PassThru
+            try {
+              $timer = [Diagnostics.Stopwatch]::StartNew()
+              do {
+                Start-Sleep -Milliseconds 500
+                $app.Refresh()
+                if ($app.HasExited) { throw "$exe exited during startup: $($app.ExitCode)" }
+                if ($timer.Elapsed.TotalSeconds -gt 60) { throw "No PiliNara window for $exe" }
+              } until ($app.MainWindowHandle -ne 0 -and $app.MainWindowTitle -eq 'PiliNara')
+              Start-Sleep -Seconds 8
+              $app.Refresh()
+              if ($app.HasExited -or $app.MainWindowHandle -eq 0 -or !$app.Responding) {
+                throw "Window is not responding: $exe"
+              }
+              Write-Host "Responsive $($app.MainWindowTitle) window from $exe"
+            } finally {
+              if (!$app.HasExited) {
+                $null = $app.CloseMainWindow()
+                if (!$app.WaitForExit(4000)) { $app.Kill(); $app.WaitForExit() }
+              }
+              $app.Dispose()
+            }
+          }
