@@ -363,6 +363,7 @@ class _MainAppState extends PopScopeState<MainApp>
         child: Obx(() {
           final selected = _mainController.selectedIndex.value;
           final loggedIn = _mainController.accountService.isLogin.value;
+          final account = windowsDockAccount(_mainController);
           return WindowsDock(
             hideLabels: _mainController.hideSideBarLabel,
             selectedIndex: selected,
@@ -371,8 +372,8 @@ class _MainAppState extends PopScopeState<MainApp>
               colorScheme: _colorScheme,
               mainController: _mainController,
             ),
-            accountLabel: loggedIn ? Pref.userInfoCache?.uname ?? '账号' : '点击登录',
-            onAccount: _mainController.toMinePage,
+            accountLabel: account.label,
+            onAccount: account.open,
             messages: loggedIn ? msgBadge(_mainController) : null,
             onMessages: () => openMessages(_mainController),
             onSearch: () => Get.toNamed('/search'),
@@ -501,4 +502,21 @@ class _MainAppState extends PopScopeState<MainApp>
       ],
     );
   }
+}
+
+/// Keep access to local history and downloads when the Mine tab is hidden.
+/// The visible login action should go directly to the same page as Mine.
+({String label, VoidCallback open}) windowsDockAccount(
+  MainController controller,
+) {
+  if (controller.accountService.isLogin.value) {
+    return (
+      label: Pref.userInfoCache?.uname ?? '账号',
+      open: controller.toMinePage,
+    );
+  }
+  if (!controller.navigationBars.contains(NavigationBarType.mine)) {
+    return (label: '我的', open: controller.toMinePage);
+  }
+  return (label: '点击登录', open: () => Get.toNamed('/loginPage'));
 }

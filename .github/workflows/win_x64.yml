@@ -90,9 +90,9 @@ jobs:
           name: Windows-setup-x64-release
           path: PiliNara-Win-Setup/PiliNara_windows_*.exe
 
-      - name: Exercise Windows navigation and settings
+      - name: Run Windows interaction and offline regression tests
         if: github.repository == 'Bais233/PiliNara' && github.ref == 'refs/heads/windows-prism'
-        run: flutter test --no-pub --reporter expanded test/windows_prism_test.dart test/windows_settings_test.dart
+        run: flutter test --no-pub --reporter expanded
 
   verify-windows:
     if: github.repository == 'Bais233/PiliNara' && github.ref == 'refs/heads/windows-prism'

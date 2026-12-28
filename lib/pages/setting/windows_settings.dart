@@ -25,6 +25,20 @@ class WindowsSettings extends StatefulWidget {
 
 class _WindowsSettingsState extends State<WindowsSettings> {
   final _expanded = ValueNotifier(true);
+  int _listRevision = 0;
+
+  Future<void> _search(BuildContext pane) async {
+    final category = widget.selected;
+    await WindowsSettingsPane.open(pane, '/settingsSearch');
+    if (!mounted || widget.selected != category) return;
+    // Search edits the real settings. Recreate cached switches and summaries
+    // on return, keeping the list position via its category PageStorageKey.
+    // The independent WebDAV form and About page have no searchable entries.
+    if (category != SettingType.webdavSetting &&
+        category != SettingType.about) {
+      setState(() => _listRevision++);
+    }
+  }
 
   @override
   void dispose() {
@@ -83,10 +97,7 @@ class _WindowsSettingsState extends State<WindowsSettings> {
                       data: localTheme,
                       child: Builder(
                         builder: (context) {
-                          void search() => WindowsSettingsPane.open(
-                            context,
-                            '/settingsSearch',
-                          );
+                          void search() => _search(context);
                           return CallbackShortcuts(
                             bindings: {
                               const SingleActivator(
@@ -124,7 +135,10 @@ class _WindowsSettingsState extends State<WindowsSettings> {
                                         ),
                                         child: IconTheme.merge(
                                           data: const IconThemeData(size: 21),
-                                          child: widget.child,
+                                          child: KeyedSubtree(
+                                            key: ValueKey(_listRevision),
+                                            child: widget.child,
+                                          ),
                                         ),
                                       ),
                                     ),

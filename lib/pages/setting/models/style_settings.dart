@@ -488,6 +488,7 @@ List<SettingsModel> get styleSettings => [
       leading: Icon(Icons.tune_rounded),
       setKey: SettingBoxKey.windowsPrism,
       defaultVal: true,
+      onChanged: _onWindowsPrismChanged,
     ),
     const SwitchModel(
       title: '液态玻璃',
@@ -504,6 +505,12 @@ List<SettingsModel> get styleSettings => [
       leading: const Icon(Icons.autofps_select_outlined),
     ),
 ];
+
+void _onWindowsPrismChanged(bool _) {
+  // Search and settings use different routes. Show the new layout immediately
+  // so an old full-screen search or an unanchored side pane cannot cover it.
+  if (Get.currentRoute == '/settingsSearch') Get.back();
+}
 
 void _showQualityDialog({
   required BuildContext context,

@@ -5,6 +5,7 @@ import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/utils/storage.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,11 +29,12 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
     final Map<String, dynamic> args = Get.arguments;
     key = args['key'];
     title = args['title'];
-    final List? cache = GStorage.setting.get(key);
+    final List? saved = GStorage.setting.get(key);
+    final cache = saved != null && saved.isNotEmpty ? saved : null;
     list = (args['defaultBars'] as List<EnumWithLabel>)
         .map((e) => Pair(first: e, second: cache?.contains(e.index) ?? true))
         .toList();
-    if (cache != null && cache.isNotEmpty) {
+    if (cache != null) {
       final cacheIndex = {for (int i = 0; i < cache.length; i++) cache[i]: i};
       list.sort((a, b) {
         final indexA = cacheIndex[a.first.index] ?? cacheIndex.length;
@@ -68,7 +70,7 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
     setState(() {});
   }
 
-  Widget _windowsEditor(BuildContext context) {
+  Widget _windowsEditor(BuildContext context, bool empty) {
     final theme = Theme.of(context);
     final divider = theme.brightness == Brightness.dark
         ? const Color(0xff383a3c)
@@ -126,10 +128,15 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-          child: Text(
-            '拖动右侧手柄排序，取消勾选可隐藏。保存后重启生效。',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.outline,
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              empty ? '至少保留一项才能保存' : '拖动右侧手柄排序，取消勾选可隐藏。保存后重启生效。',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: empty
+                    ? theme.colorScheme.error
+                    : theme.colorScheme.outline,
+              ),
             ),
           ),
         ),
@@ -139,25 +146,32 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
 
   @override
   Widget build(BuildContext context) {
+    final grouped = WindowsSettingsPane.of(context) != null;
+    final empty =
+        defaultTargetPlatform == TargetPlatform.windows &&
+        !list.any((item) => item.second);
     return SimpleScaffold(
       appBar: AppBar(
         title: Text('$title编辑'),
         actions: [
           TextButton(onPressed: onReset, child: const Text('重置')),
-          TextButton(onPressed: saveEdit, child: const Text('保存')),
+          TextButton(
+            onPressed: empty ? null : saveEdit,
+            child: const Text('保存'),
+          ),
           const SizedBox(width: 12),
         ],
       ),
-      body: WindowsSettingsPane.of(context) != null
-          ? _windowsEditor(context)
+      body: grouped
+          ? _windowsEditor(context, empty)
           : ReorderableListView(
               onReorderItem: onReorderItem,
               proxyDecorator: proxyDecorator,
               footer: Padding(
                 padding: padding,
-                child: const Align(
+                child: Align(
                   alignment: Alignment.centerRight,
-                  child: Text('*长按拖动排序'),
+                  child: Text(empty ? '至少保留一项才能保存' : '*长按拖动排序'),
                 ),
               ),
               children: list

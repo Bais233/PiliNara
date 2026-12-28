@@ -46,6 +46,9 @@ class _SettingsSearchPageState
 
   @override
   void onValueChanged(String value) {
+    // TextEditingController.clear() does not send an onChanged event. Ignore
+    // a pending debounce when the user already cleared or replaced the query.
+    if (value != _textEditingController.text) return;
     if (value.isEmpty) {
       _list.clear();
     } else {

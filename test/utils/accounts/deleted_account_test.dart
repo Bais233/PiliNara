@@ -14,6 +14,8 @@ LoginAccount _account() => LoginAccount(
   }),
   'access-key',
   'refresh-token',
+  null,
+  'offline-test-device', // Avoid initializing the network-backed anonymous account.
 );
 
 void main() {
