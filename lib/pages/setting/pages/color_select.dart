@@ -1,5 +1,7 @@
 import 'dart:io' show Platform;
 
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/common/skeleton/video_card_h.dart';
 import 'package:PiliPlus/common/skeleton/video_card_v.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -15,6 +17,7 @@ import 'package:PiliPlus/pages/mine/controller.dart';
 import 'package:PiliPlus/pages/setting/slide_color_picker.dart';
 import 'package:PiliPlus/pages/setting/widgets/popup_item.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
+import 'package:PiliPlus/pages/setting/windows_sections.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -74,6 +77,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
 
   @override
   Widget build(BuildContext context) {
+    final grouped = WindowsSettingsPane.of(context) != null;
     final titleStyle = theme.textTheme.titleMedium!;
     final subTitleStyle = theme.textTheme.labelMedium!.copyWith(
       color: theme.colorScheme.outline,
@@ -84,73 +88,98 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
     return SimpleScaffold(
       appBar: AppBar(title: const Text('选择应用主题')),
       body: ListView(
-        padding: .only(
-          bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
-        ),
-        children: [
-          ListTile(
-            onTap: () async {
-              final result = await showDialog<ThemeType>(
-                context: context,
-                builder: (context) => SelectDialog<ThemeType>(
-                  title: '主题模式',
-                  value: ctr.themeType.value,
-                  values: ThemeType.values.map((e) => (e, e.label)).toList(),
-                ),
-              );
-              if (result != null) {
-                try {
-                  Get.find<MineController>().themeType.value = result;
-                } catch (_) {}
-                ctr.themeType.value = result;
-                GStorage.setting.put(SettingBoxKey.themeMode, result.index);
-                Get.changeThemeMode(ThemeUtils.themeMode = result.toThemeMode);
-              }
-            },
-            leading: const Icon(Icons.flashlight_on_outlined),
-            title: Text('主题模式', style: titleStyle),
-            subtitle: Obx(
-              () => Text(
-                '当前模式：${ctr.themeType.value.label}',
-                style: subTitleStyle,
+        padding: grouped
+            ? const EdgeInsets.fromLTRB(20, 12, 20, 48)
+            : .only(
+                bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
               ),
-            ),
-          ),
-          Obx(
-            () => PopupListTile<FlexSchemeVariant>(
-              enabled: !ctr.dynamicColor.value,
-              leading: const Icon(Icons.palette_outlined),
-              title: const Text('调色板风格'),
-              value: () =>
-                  (_dynamicSchemeVariant, _dynamicSchemeVariant.variantName),
-              itemBuilder: (_) => FlexSchemeVariant.values
-                  .map(
-                    (e) => PopupMenuItem(value: e, child: Text(e.variantName)),
-                  )
-                  .toList(),
-              onSelected: (value, setState) {
-                _dynamicSchemeVariant = value;
-                GStorage.setting
-                    .put(SettingBoxKey.schemeVariant, value.index)
-                    .whenComplete(Get.updateMyAppTheme);
-              },
-            ),
-          ),
-          if (!Platform.isIOS)
-            Obx(
-              () => ListTile(
-                title: const Text('动态取色'),
-                leading: ExcludeFocus(
-                  child: Checkbox(
-                    value: ctr.dynamicColor.value,
-                    onChanged: _onChanged,
-                    materialTapTargetSize: .shrinkWrap,
-                    visualDensity: const .new(horizontal: -4, vertical: -4),
+        children: [
+          ...groupedEditorRows(
+            grouped: grouped,
+            children: [
+              ListTile(
+                onTap: () async {
+                  final result = await showDialog<ThemeType>(
+                    context: context,
+                    builder: (context) => SelectDialog<ThemeType>(
+                      title: '主题模式',
+                      value: ctr.themeType.value,
+                      values: ThemeType.values
+                          .map((e) => (e, e.label))
+                          .toList(),
+                    ),
+                  );
+                  if (result != null) {
+                    try {
+                      Get.find<MineController>().themeType.value = result;
+                    } catch (_) {}
+                    ctr.themeType.value = result;
+                    GStorage.setting.put(SettingBoxKey.themeMode, result.index);
+                    Get.changeThemeMode(
+                      ThemeUtils.themeMode = result.toThemeMode,
+                    );
+                  }
+                },
+                leading: const Icon(Icons.flashlight_on_outlined),
+                title: Text('主题模式', style: titleStyle),
+                subtitle: Obx(
+                  () => Text(
+                    '当前模式：${ctr.themeType.value.label}',
+                    style: subTitleStyle,
                   ),
                 ),
-                onTap: _onChanged,
               ),
-            ),
+              Obx(
+                () => PopupListTile<FlexSchemeVariant>(
+                  enabled: !ctr.dynamicColor.value,
+                  leading: const Icon(Icons.palette_outlined),
+                  title: const Text('调色板风格'),
+                  value: () => (
+                    _dynamicSchemeVariant,
+                    _dynamicSchemeVariant.variantName,
+                  ),
+                  itemBuilder: (_) => FlexSchemeVariant.values
+                      .map(
+                        (e) =>
+                            PopupMenuItem(value: e, child: Text(e.variantName)),
+                      )
+                      .toList(),
+                  onSelected: (value, setState) {
+                    _dynamicSchemeVariant = value;
+                    GStorage.setting
+                        .put(SettingBoxKey.schemeVariant, value.index)
+                        .whenComplete(Get.updateMyAppTheme);
+                  },
+                ),
+              ),
+              if (!Platform.isIOS)
+                Obx(
+                  () => ListTile(
+                    title: const Text('动态取色'),
+                    trailing: grouped
+                        ? WinSwitch(
+                            value: ctr.dynamicColor.value,
+                            onChanged: _onChanged,
+                          )
+                        : null,
+                    leading: grouped
+                        ? const Icon(Icons.auto_awesome_outlined)
+                        : ExcludeFocus(
+                            child: Checkbox(
+                              value: ctr.dynamicColor.value,
+                              onChanged: _onChanged,
+                              materialTapTargetSize: .shrinkWrap,
+                              visualDensity: const .new(
+                                horizontal: -4,
+                                vertical: -4,
+                              ),
+                            ),
+                          ),
+                    onTap: _onChanged,
+                  ),
+                ),
+            ],
+          ),
           Padding(
             padding: padding + const .all(12),
             child: Obx(_buildColorPanel),

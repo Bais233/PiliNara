@@ -13,6 +13,8 @@ import 'package:PiliPlus/pages/setting/models/recommend_settings.dart';
 import 'package:PiliPlus/pages/setting/models/reply_settings.dart';
 import 'package:PiliPlus/pages/setting/models/style_settings.dart';
 import 'package:PiliPlus/pages/setting/models/video_settings.dart';
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
+import 'package:PiliPlus/pages/setting/windows_sections.dart';
 import 'package:PiliPlus/utils/grid.dart';
 import 'package:PiliPlus/utils/waterfall.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
@@ -38,8 +40,6 @@ class _SettingsSearchPageState
     ...recommendSettings,
     ...dynamicsSettings,
     ...videoSettings,
-    ...dmSettings,
-    ...replySettings,
     ...playSettings,
     ...styleSettings,
   ];
@@ -68,6 +68,7 @@ class _SettingsSearchPageState
 
   @override
   Widget build(BuildContext context) {
+    final pane = WindowsSettingsPane.of(context) != null;
     return SimpleScaffold(
       appBar: AppBar(
         actions: [
@@ -100,19 +101,50 @@ class _SettingsSearchPageState
       body: ViewInsetsSafeArea(
         child: CustomScrollView(
           slivers: [
-            ViewSliverSafeArea(
-              sliver: Obx(
+            if (pane)
+              Obx(
                 () => _list.isEmpty
-                    ? const HttpError()
-                    : SliverMasonryGrid(
-                        gridDelegate: gridDelegate,
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) => _list[index].widget,
-                          childCount: _list.length,
+                    ? SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Text(
+                            _textEditingController.text.trim().isEmpty
+                                ? '输入关键词搜索设置'
+                                : '没有找到匹配的设置',
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.outline,
+                            ),
+                          ),
+                        ),
+                      )
+                    : SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 48),
+                        sliver: SliverList.builder(
+                          itemCount: (_list.length + 9) ~/ 10,
+                          itemBuilder: (context, index) => WindowsSettingsGroup(
+                            children: [
+                              for (final item
+                                  in _list.skip(index * 10).take(10))
+                                item.widget,
+                            ],
+                          ),
                         ),
                       ),
+              )
+            else
+              ViewSliverSafeArea(
+                sliver: Obx(
+                  () => _list.isEmpty
+                      ? const HttpError()
+                      : SliverMasonryGrid(
+                          gridDelegate: gridDelegate,
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) => _list[index].widget,
+                            childCount: _list.length,
+                          ),
+                        ),
+                ),
               ),
-            ),
           ],
         ),
       ),

@@ -453,7 +453,7 @@ class _CustomHttpOverrides extends HttpOverrides {
   }
 }
 
-/// Watch only the desktop appearance preference. Keep the subscription stable
+/// Watch only the desktop appearance preferences. Keep the subscription stable
 /// while the window is being resized, and keep all routes mounted on changes.
 class WindowsControls extends StatefulWidget {
   const WindowsControls({super.key, required this.child});
@@ -465,7 +465,11 @@ class WindowsControls extends StatefulWidget {
 }
 
 class _WindowsControlsState extends State<WindowsControls> {
-  late final _changes = GStorage.setting.watch(key: SettingBoxKey.windowsPrism);
+  late final _changes = GStorage.setting.watch().where(
+    (change) =>
+        change.key == SettingBoxKey.windowsPrism ||
+        change.key == SettingBoxKey.windowsGlass,
+  );
 
   @override
   Widget build(BuildContext context) => StreamBuilder(
@@ -473,6 +477,10 @@ class _WindowsControlsState extends State<WindowsControls> {
     builder: (context, _) => WindowsPrism(
       enabled: GStorage.setting.get(
         SettingBoxKey.windowsPrism,
+        defaultValue: true,
+      ),
+      glass: GStorage.setting.get(
+        SettingBoxKey.windowsGlass,
         defaultValue: true,
       ),
       child: widget.child,

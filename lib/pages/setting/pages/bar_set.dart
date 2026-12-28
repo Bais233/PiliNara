@@ -1,7 +1,9 @@
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/common/widgets/reorder_mixin.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -66,6 +68,75 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
     setState(() {});
   }
 
+  Widget _windowsEditor(BuildContext context) {
+    final theme = Theme.of(context);
+    final divider = theme.brightness == Brightness.dark
+        ? const Color(0xff383a3c)
+        : const Color(0xffd9d9dd);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 48),
+      children: [
+        Material(
+          color: theme.cardTheme.color,
+          borderRadius: BorderRadius.circular(24),
+          clipBehavior: Clip.antiAlias,
+          child: ReorderableListView.builder(
+            shrinkWrap: true,
+            primary: false,
+            physics: const NeverScrollableScrollPhysics(),
+            buildDefaultDragHandles: false,
+            itemCount: list.length,
+            onReorderItem: onReorderItem,
+            proxyDecorator: proxyDecorator,
+            itemBuilder: (context, index) {
+              final item = list[index];
+              void change(bool? value) => setState(() => item.second = value!);
+              return Column(
+                key: ValueKey(item.first),
+                children: [
+                  if (index > 0)
+                    Divider(
+                      height: 1,
+                      indent: 66,
+                      endIndent: 18,
+                      thickness: .7,
+                      color: divider,
+                    ),
+                  ListTile(
+                    contentPadding: const EdgeInsets.only(left: 8, right: 12),
+                    title: Text(item.first.label),
+                    onTap: () => change(!item.second),
+                    leading: WinCheckbox(value: item.second, onChanged: change),
+                    trailing: ReorderableDragStartListener(
+                      key: ValueKey('drag-$index'),
+                      index: index,
+                      child: const MouseRegion(
+                        cursor: SystemMouseCursors.grab,
+                        child: Padding(
+                          padding: EdgeInsets.all(10),
+                          child: Icon(Icons.drag_handle_rounded, size: 22),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+          child: Text(
+            '拖动右侧手柄排序，取消勾选可隐藏。保存后重启生效。',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.outline,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
@@ -77,31 +148,33 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
           const SizedBox(width: 12),
         ],
       ),
-      body: ReorderableListView(
-        onReorderItem: onReorderItem,
-        proxyDecorator: proxyDecorator,
-        footer: Padding(
-          padding: padding,
-          child: const Align(
-            alignment: Alignment.centerRight,
-            child: Text('*长按拖动排序'),
-          ),
-        ),
-        children: list
-            .map(
-              (e) => CheckboxListTile(
-                key: ValueKey(e.hashCode),
-                value: e.second,
-                onChanged: (bool? value) {
-                  e.second = value!;
-                  setState(() {});
-                },
-                title: Text(e.first.label),
-                secondary: const Icon(Icons.drag_indicator_rounded),
+      body: WindowsSettingsPane.of(context) != null
+          ? _windowsEditor(context)
+          : ReorderableListView(
+              onReorderItem: onReorderItem,
+              proxyDecorator: proxyDecorator,
+              footer: Padding(
+                padding: padding,
+                child: const Align(
+                  alignment: Alignment.centerRight,
+                  child: Text('*长按拖动排序'),
+                ),
               ),
-            )
-            .toList(),
-      ),
+              children: list
+                  .map(
+                    (e) => CheckboxListTile(
+                      key: ValueKey(e.hashCode),
+                      value: e.second,
+                      onChanged: (bool? value) {
+                        e.second = value!;
+                        setState(() {});
+                      },
+                      title: Text(e.first.label),
+                      secondary: const Icon(Icons.drag_indicator_rounded),
+                    ),
+                  )
+                  .toList(),
+            ),
     );
   }
 }

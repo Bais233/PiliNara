@@ -5,6 +5,7 @@ import 'package:PiliPlus/models/common/dm_chart_source.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/pages/danmaku_merge_setting.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/filtering_text.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -77,11 +78,17 @@ List<SettingsModel> get dmSettings => [
     },
     leading: const Icon(Icons.merge),
     onTap: (context, setState) async {
-      await Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => const DanmakuMergeSettingPage(),
-        ),
-      );
+      if (WindowsSettingsPane.of(context) == null) {
+        await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const DanmakuMergeSettingPage()),
+        );
+      } else {
+        await WindowsSettingsPane.open(
+          context,
+          '/danmakuMerge',
+          page: () => const DanmakuMergeSettingPage(),
+        );
+      }
       setState();
     },
   ),

@@ -1,5 +1,7 @@
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
+import 'package:prism_ui/icons/icons.dart' as glyph;
 
 class NormalItem extends StatefulWidget {
   final String? title;
@@ -42,6 +44,9 @@ class _NormalItemState extends State<NormalItem> {
         ),
       );
     }
+    final indicator =
+        WindowsSettingsPane.of(context) != null && widget.onTap != null;
+    final trailing = widget.getTrailing?.call(theme);
     return ListTile(
       contentPadding: widget.contentPadding,
       onTap: widget.onTap == null
@@ -53,7 +58,15 @@ class _NormalItemState extends State<NormalItem> {
       ),
       subtitle: subtitle,
       leading: widget.leading,
-      trailing: widget.getTrailing?.call(theme),
+      trailing: indicator
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (trailing != null) ...[trailing, const SizedBox(width: 9)],
+                const glyph.GlyphIcon(glyph.Glyphs.chevronForward, size: 17),
+              ],
+            )
+          : trailing,
     );
   }
 

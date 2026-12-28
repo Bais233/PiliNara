@@ -1,6 +1,8 @@
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/models/dynamics_settings.dart';
+import 'package:PiliPlus/pages/setting/windows_sections.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 
 class DynamicsSetting extends StatefulWidget {
@@ -47,6 +49,27 @@ class _DynamicsSettingState extends State<DynamicsSetting> {
     final showAppBar = widget.showAppBar;
     final padding = MediaQuery.viewPaddingOf(context);
     final theme = Theme.of(context);
+    final tips = ListTile(
+      dense: true,
+      subtitle: Text(
+        '* 屏蔽用户后，该用户发布的动态将不会显示。\n'
+        '* 动态流屏蔽用户优先于白名单生效。\n'
+        '* 白名单用户与推荐流/评论区共享，白名单优先于带货屏蔽和常规过滤。\n'
+        '* 每行一个关键词，每行都是一条独立的正则表达式，命中任一即过滤。\n'
+        '* 设置立即生效，刷新动态页面即可看到过滤结果。',
+        style: theme.textTheme.labelSmall!.copyWith(
+          color: theme.colorScheme.outline.withValues(alpha: 0.7),
+        ),
+      ),
+    );
+    if (!showAppBar && WindowsSettingsPane.of(context) != null) {
+      return WindowsSettingsList(
+        type: .dynamicsSetting,
+        models: list,
+
+        footer: tips,
+      );
+    }
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: widget.showAppBar ? AppBar(title: const Text('动态流设置')) : null,
@@ -58,19 +81,7 @@ class _DynamicsSettingState extends State<DynamicsSetting> {
         ),
         children: [
           ...list.map((item) => item.widget),
-          ListTile(
-            dense: true,
-            subtitle: Text(
-              '* 屏蔽用户后，该用户发布的动态将不会显示。\n'
-              '* 动态流屏蔽用户优先于白名单生效。\n'
-              '* 白名单用户与推荐流/评论区共享，白名单优先于带货屏蔽和常规过滤。\n'
-              '* 每行一个关键词，每行都是一条独立的正则表达式，命中任一即过滤。\n'
-              '* 设置立即生效，刷新动态页面即可看到过滤结果。',
-              style: theme.textTheme.labelSmall!.copyWith(
-                color: theme.colorScheme.outline.withValues(alpha: 0.7),
-              ),
-            ),
-          ),
+          tips,
         ],
       ),
     );

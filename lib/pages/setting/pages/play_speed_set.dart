@@ -1,9 +1,11 @@
 import 'dart:math';
 
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/pages/setting/widgets/switch_item.dart';
+import 'package:PiliPlus/pages/setting/windows_sections.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/utils/filtering_text.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -182,6 +184,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final grouped = WindowsSettingsPane.of(context) != null;
     return SimpleScaffold(
       appBar: AppBar(
         title: const Text('倍速设置'),
@@ -199,91 +202,116 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
       ),
       body: ViewSafeArea(
         child: ListView(
-          padding: .only(
-            bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
-          ),
+          padding: grouped
+              ? const EdgeInsets.fromLTRB(20, 12, 20, 48)
+              : .only(
+                  bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+                ),
           children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                left: 14,
-                right: 14,
-                top: 6,
-                bottom: 0,
+            if (!grouped)
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: 14,
+                  right: 14,
+                  top: 6,
+                  bottom: 0,
+                ),
+                child: Text(
+                  '点击下方按钮设置默认（长按）倍速',
+                  style: TextStyle(color: theme.colorScheme.outline),
+                ),
               ),
-              child: Text(
-                '点击下方按钮设置默认（长按）倍速',
-                style: TextStyle(color: theme.colorScheme.outline),
-              ),
-            ),
-            ListTile(
-              title: const Text('默认倍速'),
-              subtitle: Text(playSpeedDefault.toString()),
-            ),
-            SetSwitchItem(
-              title: '动态长按倍速',
-              subtitle: '根据默认倍速长按时自动双倍',
-              setKey: SettingBoxKey.enableAutoLongPressSpeed,
-              defaultVal: enableAutoLongPressSpeed,
-              onChanged: (val) =>
-                  setState(() => enableAutoLongPressSpeed = val),
-            ),
-            SetSwitchItem(
-              title: '长按上滑锁定倍速',
-              subtitle: '关闭后仍可长按加速，松手恢复原速度',
-              setKey: SettingBoxKey.enableLongPressSpeedLock,
-              defaultVal: true,
-              onChanged: (val) {
-                if (!val) {
-                  PlPlayerController.instance?.releaseSpeedLock();
-                }
-              },
-            ),
-            if (!enableAutoLongPressSpeed)
-              ListTile(
-                title: const Text('默认长按倍速'),
-                subtitle: Text(longPressSpeedDefault.toString()),
-              ),
-            Padding(
-              padding: const EdgeInsets.only(
-                left: 14,
-                right: 14,
-                bottom: 10,
-                top: 20,
-              ),
-              child: Row(
-                children: [
-                  Text(
-                    '倍速列表',
-                    style: theme.textTheme.titleMedium,
+            ...groupedEditorRows(
+              grouped: grouped,
+              indent: 18,
+              children: [
+                ListTile(
+                  title: const Text('默认倍速'),
+                  subtitle: Text(playSpeedDefault.toString()),
+                ),
+                SetSwitchItem(
+                  title: '动态长按倍速',
+                  subtitle: '根据默认倍速长按时自动双倍',
+                  setKey: SettingBoxKey.enableAutoLongPressSpeed,
+                  defaultVal: enableAutoLongPressSpeed,
+                  onChanged: (val) =>
+                      setState(() => enableAutoLongPressSpeed = val),
+                ),
+                SetSwitchItem(
+                  title: '长按上滑锁定倍速',
+                  subtitle: '关闭后仍可长按加速，松手恢复原速度',
+                  setKey: SettingBoxKey.enableLongPressSpeedLock,
+                  defaultVal: true,
+                  onChanged: (val) {
+                    if (!val) {
+                      PlPlayerController.instance?.releaseSpeedLock();
+                    }
+                  },
+                ),
+                if (!enableAutoLongPressSpeed)
+                  ListTile(
+                    title: const Text('默认长按倍速'),
+                    subtitle: Text(longPressSpeedDefault.toString()),
                   ),
-                  const SizedBox(width: 12),
-                  TextButton(
-                    onPressed: onAddSpeed,
-                    child: const Text('添加'),
-                  ),
-                ],
-              ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.only(
-                left: 18,
-                right: 18,
-                bottom: 30,
-              ),
-              child: Wrap(
-                alignment: WrapAlignment.start,
-                spacing: 8,
-                runSpacing: 2,
-                children: List.generate(
-                  speedList.length,
-                  (index) => FilledButton.tonal(
-                    style: FilledButton.styleFrom(tapTargetSize: .padded),
-                    onPressed: () => showBottomSheet(theme, index),
-                    child: Text(speedList[index].toString()),
+            ...groupedEditorRows(
+              grouped: grouped,
+              dividers: false,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: 14,
+                    right: 14,
+                    bottom: 10,
+                    top: grouped ? 8 : 20,
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        '倍速列表',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(width: 12),
+                      TextButton(
+                        onPressed: onAddSpeed,
+                        child: const Text('添加'),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: 18,
+                    right: 18,
+                    bottom: grouped ? 14 : 30,
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.start,
+                    spacing: 8,
+                    runSpacing: 2,
+                    children: List.generate(
+                      speedList.length,
+                      (index) => FilledButton.tonal(
+                        style: FilledButton.styleFrom(tapTargetSize: .padded),
+                        onPressed: () => showBottomSheet(theme, index),
+                        child: Text(speedList[index].toString()),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (grouped)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Text(
+                  '点击倍速可设为默认倍速、默认长按倍速或删除该项。',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.outline,
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

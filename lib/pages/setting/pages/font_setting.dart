@@ -4,6 +4,7 @@ import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/models/common/danmaku/danmaku_font_sync_mode.dart';
 import 'package:PiliPlus/pages/setting/widgets/searchable_picker.dart';
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/utils/extension/box_ext.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
@@ -83,9 +84,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
   String get _fontLabel {
     final font = _selectedFont;
     if (font == null) return '系统默认';
-    return FontUtils.isCustomFont(font)
-        ? FontUtils.displayName(font)
-        : font;
+    return FontUtils.isCustomFont(font) ? FontUtils.displayName(font) : font;
   }
 
   /// 弹幕字体菜单显示名（跟随应用字体 / 系统默认弹幕字体 / 导入字体族名）
@@ -194,6 +193,9 @@ class _FontSettingPageState extends State<FontSettingPage> {
     final customFonts = FontUtils.customFonts.keys.toList();
     return SimpleScaffold(
       appBar: AppBar(
+        title: WindowsSettingsPane.of(context) == null
+            ? null
+            : const Text('字体设置'),
         actions: [
           TextButton(
             onPressed: () => setState(() {
@@ -438,8 +440,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
         value: _systemFontSentinel,
         label: '系统默认',
       ),
-      for (final font in _fonts)
-        SearchablePickerItem(value: font, label: font),
+      for (final font in _fonts) SearchablePickerItem(value: font, label: font),
     ];
 
     final selected = await showSearchablePicker<String>(

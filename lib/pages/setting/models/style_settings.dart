@@ -31,6 +31,7 @@ import 'package:PiliPlus/pages/setting/widgets/multi_select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/ordered_multi_select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
 import 'package:PiliPlus/utils/extension/file_ext.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
@@ -43,6 +44,7 @@ import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -84,10 +86,10 @@ List<SettingsModel> get styleSettings => [
     defaultVal: false,
     needReboot: true,
   ),
-  SwitchModel(
+  const SwitchModel(
     title: '自动侧边栏切换',
     subtitle: '屏幕较宽时（如折叠屏展开）自动改用侧边栏。点击自定义触发宽度。',
-    leading: const Icon(Icons.vertical_split_outlined),
+    leading: Icon(Icons.vertical_split_outlined),
     setKey: SettingBoxKey.autoSideBar,
     defaultVal: false,
     onTap: _showSideBarThresholdDialog,
@@ -104,7 +106,8 @@ List<SettingsModel> get styleSettings => [
     title: 'App字体设置',
     subtitle: '点击设置',
     leading: const Icon(Icons.text_fields),
-    onTap: (context, setState) => Get.toNamed('/fontSetting'),
+    onTap: (context, setState) =>
+        WindowsSettingsPane.open(context, '/fontSetting'),
   ),
   NormalModel(
     title: '界面缩放',
@@ -400,7 +403,8 @@ List<SettingsModel> get styleSettings => [
     },
   ),
   NormalModel(
-    onTap: (context, setState) => Get.toNamed('/colorSetting'),
+    onTap: (context, setState) =>
+        WindowsSettingsPane.open(context, '/colorSetting'),
     leading: const Icon(Icons.color_lens_outlined),
     title: '应用主题',
     getSubtitle: () => '当前主题：${Pref.dynamicColor ? '动态取色' : '指定颜色'}',
@@ -431,7 +435,8 @@ List<SettingsModel> get styleSettings => [
     onTap: _showSpringDialog,
   ),
   NormalModel(
-    onTap: (context, setState) => Get.toNamed(
+    onTap: (context, setState) => WindowsSettingsPane.open(
+      context,
       '/barSetting',
       arguments: {
         'key': SettingBoxKey.tabBarSort,
@@ -444,7 +449,8 @@ List<SettingsModel> get styleSettings => [
     leading: const Icon(Icons.toc_outlined),
   ),
   NormalModel(
-    onTap: (context, setState) => Get.toNamed(
+    onTap: (context, setState) => WindowsSettingsPane.open(
+      context,
       '/barSetting',
       arguments: {
         'key': SettingBoxKey.navBarSort,
@@ -475,14 +481,22 @@ List<SettingsModel> get styleSettings => [
     defaultVal: false,
     onChanged: (value) => Get.find<MainController>().directExitOnBack = value,
   ),
-  if (Platform.isWindows)
+  if (defaultTargetPlatform == TargetPlatform.windows) ...[
     const SwitchModel(
       title: 'PrismUI 控件',
-      subtitle: '切换卡片反馈、开关、滑块与加载动画，保留当前布局',
+      subtitle: '使用悬浮导航与分栏设置',
       leading: Icon(Icons.tune_rounded),
       setKey: SettingBoxKey.windowsPrism,
       defaultVal: true,
     ),
+    const SwitchModel(
+      title: '液态玻璃',
+      subtitle: '关闭后将悬浮导航和设置侧栏改为实体背景',
+      leading: Icon(Icons.blur_on_rounded),
+      setKey: SettingBoxKey.windowsGlass,
+      defaultVal: true,
+    ),
+  ],
   if (Platform.isAndroid)
     NormalModel(
       onTap: (context, setState) => Get.toNamed('/displayModeSetting'),

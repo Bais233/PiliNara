@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
@@ -10,6 +11,8 @@ import 'package:PiliPlus/pages/setting/common_setting.dart';
 import 'package:PiliPlus/pages/setting/dynamics_setting.dart';
 import 'package:PiliPlus/pages/setting/reply_setting.dart';
 import 'package:PiliPlus/pages/setting/widgets/multi_select_dialog.dart';
+import 'package:PiliPlus/pages/setting/windows_sections.dart';
+import 'package:PiliPlus/pages/setting/windows_settings.dart';
 import 'package:PiliPlus/pages/webdav/view.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
@@ -39,7 +42,8 @@ class SettingPage extends StatefulWidget {
 }
 
 class _SettingPageState extends State<SettingPage> {
-  late SettingType _type = .privacySetting;
+  late SettingType _type;
+  bool _initial = true;
   final RxBool _noAccount = Accounts.account.isEmpty.obs;
   late bool _isPortrait;
   late ThemeData theme;
@@ -103,12 +107,66 @@ class _SettingPageState extends State<SettingPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (_initial) {
+      _type = WindowsPrism.enabledOf(context) ? .styleSetting : .privacySetting;
+      _initial = false;
+    }
     theme = Theme.of(context);
     _isPortrait = MediaQuery.isPortraitOf(context);
   }
 
+  Widget _detail() => switch (_type) {
+    .dynamicsSetting => const DynamicsSetting(showAppBar: false),
+    .replySetting => const ReplySetting(showAppBar: false),
+    .privacySetting ||
+    .recommendSetting ||
+    .videoSetting ||
+    .playSetting ||
+    .dmSetting ||
+    .styleSetting ||
+    .extraSetting => CommonSetting(
+      settingType: _type,
+      showAppBar: false,
+      header:
+          _type == SettingType.privacySetting && WindowsPrism.enabledOf(context)
+          ? _accountGroup()
+          : null,
+    ),
+    .webdavSetting => const WebDavSettingPage(
+      showAppBar: false,
+    ),
+    .about => const AboutPage(showAppBar: false),
+  };
+
+  Widget _accountGroup() => Obx(
+    () => WindowsSettingsGroup(
+      children: [
+        ListTile(
+          onTap: () => LoginPageController.switchAccountDialog(context),
+          leading: const Icon(Icons.switch_account_outlined),
+          title: const Text('切换账号'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+        ),
+        if (!_noAccount.value)
+          ListTile(
+            leading: const Icon(Icons.logout_outlined),
+            onTap: () => _logoutDialog(context),
+            title: const Text('退出登录'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+          ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (WindowsPrism.enabledOf(context)) {
+      return WindowsSettings(
+        selected: _type,
+        onSelected: (type) => setState(() => _type = type),
+        child: _detail(),
+      );
+    }
     return SimpleScaffold(
       appBar: AppBar(
         title: _isPortrait ? const Text('设置') : Text(_type.title),
@@ -129,24 +187,7 @@ class _SettingPageState extends State<SettingPage> {
                   ),
                   Expanded(
                     flex: 6,
-                    child: switch (_type) {
-                      .dynamicsSetting => const DynamicsSetting(showAppBar: false),
-                      .replySetting => const ReplySetting(showAppBar: false),
-                      .privacySetting ||
-                      .recommendSetting ||
-                      .videoSetting ||
-                      .playSetting ||
-                      .dmSetting ||
-                      .styleSetting ||
-                      .extraSetting => CommonSetting(
-                        settingType: _type,
-                        showAppBar: false,
-                      ),
-                      .webdavSetting => const WebDavSettingPage(
-                        showAppBar: false,
-                      ),
-                      .about => const AboutPage(showAppBar: false),
-                    },
+                    child: _detail(),
                   ),
                 ],
               ),

@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +8,14 @@ import 'package:prism_ui/prism_ui.dart' as prism;
 /// Inserted only in the Windows app builder, below UI scaling and above the
 /// existing Navigator. Toggling controls must not replace the Navigator.
 class WindowsPrism extends StatelessWidget {
-  const WindowsPrism({super.key, required this.enabled, required this.child});
+  const WindowsPrism({
+    super.key,
+    required this.enabled,
+    required this.child,
+    this.glass = true,
+  });
+
+  final bool glass;
 
   final bool enabled;
   final Widget child;
@@ -20,7 +29,13 @@ class WindowsPrism extends StatelessWidget {
     isMobile: false,
     child: _UsePrism(
       enabled: enabled,
-      child: _Palette(child: child),
+      child: prism.LiquidGlassScope(
+        enabled: enabled && glass,
+        child: prism.LiquidGlassHost(
+          enabled: enabled && glass && ImageFilter.isShaderFilterSupported,
+          child: _Palette(child: child),
+        ),
+      ),
     ),
   );
 }

@@ -80,7 +80,9 @@ class _HomePageState extends CommonPageState<HomePage>
       enabled: widget.preview,
       child: Column(
         children: [
-          if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
+          if (!WindowsPrism.enabledOf(context) &&
+              !_mainController.useSideBar &&
+              MediaQuery.isPortraitOf(context))
             customAppBar(),
           tabBar,
           Expanded(
@@ -279,6 +281,13 @@ Widget userAvatar({
   );
 }
 
+void openMessages(MainController mainController) {
+  mainController
+    ..clearUnreadMsg()
+    ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
+  Get.toNamed('/whisper');
+}
+
 Widget msgBadge(MainController mainController) {
   return Obx(
     () {
@@ -287,12 +296,7 @@ Widget msgBadge(MainController mainController) {
         final isNumBadge = mainController.msgBadgeMode == .number;
         return IconButton(
           tooltip: '消息',
-          onPressed: () {
-            mainController
-              ..clearUnreadMsg()
-              ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
-            Get.toNamed('/whisper');
-          },
+          onPressed: () => openMessages(mainController),
           icon: Badge(
             isLabelVisible:
                 mainController.msgBadgeMode != .hidden && count != null,

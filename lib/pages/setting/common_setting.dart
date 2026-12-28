@@ -1,6 +1,8 @@
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/models/common/setting_type.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
+import 'package:PiliPlus/pages/setting/windows_sections.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CommonSetting extends StatefulWidget {
@@ -8,9 +10,11 @@ class CommonSetting extends StatefulWidget {
     super.key,
     required this.settingType,
     this.showAppBar = true,
+    this.header,
   });
 
   final bool showAppBar;
+  final Widget? header;
   final SettingType settingType;
 
   @override
@@ -48,6 +52,13 @@ class _CommonSettingState extends State<CommonSetting> {
   @override
   Widget build(BuildContext context) {
     final showAppBar = widget.showAppBar;
+    if (!showAppBar && WindowsSettingsPane.of(context) != null) {
+      return WindowsSettingsList(
+        type: widget.settingType,
+        models: settings,
+        header: widget.header,
+      );
+    }
     return SimpleScaffold(
       appBar: showAppBar ? AppBar(title: Text(widget.settingType.title)) : null,
       body: ListView.builder(

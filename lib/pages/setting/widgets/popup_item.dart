@@ -1,8 +1,10 @@
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
+import 'package:prism_ui/icons/icons.dart' as glyph;
 import 'package:material_ui/material_ui.dart' as material show PopupMenuItem;
 
 typedef PopupMenuItemSelected<T> = void Function(
@@ -137,17 +139,43 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
             : theme.disabledColor,
       ),
     );
-    switch (widget.descPosType) {
-      case DescPosType.subtitle:
-        subtitle = desc;
-      case DescPosType.title:
-        title = Row(
-          spacing: 12,
-          mainAxisSize: .min,
-          children: [title, desc],
-        );
-      case DescPosType.trailing:
-        trailing = desc;
+    final pane = WindowsSettingsPane.of(context) != null;
+    final width = MediaQuery.widthOf(context);
+    if (pane && width >= 520) {
+      trailing = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: width * .28),
+            child: Text(
+              descStr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: theme.colorScheme.outline,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          const glyph.GlyphIcon(glyph.Glyphs.picker, size: 16),
+        ],
+      );
+    } else if (pane) {
+      subtitle = desc;
+      trailing = const glyph.GlyphIcon(glyph.Glyphs.picker, size: 16);
+    } else {
+      switch (widget.descPosType) {
+        case DescPosType.subtitle:
+          subtitle = desc;
+        case DescPosType.title:
+          title = Row(
+            spacing: 12,
+            mainAxisSize: .min,
+            children: [title, desc],
+          );
+        case DescPosType.trailing:
+          trailing = desc;
+      }
     }
     final menuTheme = theme.copyWith(highlightColor: Colors.transparent);
     return Theme(

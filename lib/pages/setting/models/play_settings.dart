@@ -11,6 +11,7 @@ import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/pages/fullscreen_sc.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/bottom_progress_behavior.dart';
 import 'package:PiliPlus/plugin/pl_player/models/fullscreen_mode.dart';
@@ -32,7 +33,8 @@ import 'package:material_ui/material_ui.dart';
 
 List<SettingsModel> get playSettings => [
   NormalModel(
-    onTap: (context, setState) => Get.toNamed('/playSpeedSet'),
+    onTap: (context, setState) =>
+        WindowsSettingsPane.open(context, '/playSpeedSet'),
     leading: const Icon(Icons.speed_outlined),
     title: '倍速设置',
     subtitle: '设置视频播放速度',
@@ -351,7 +353,11 @@ List<SettingsModel> get playSettings => [
     title: '全屏 SuperChat 设置',
     subtitle: '全屏 SuperChat (醒目留言) 大小、不透明度、缩放设置',
     leading: const Icon(Icons.open_in_full),
-    onTap: (_, _) => Get.to(const FullScreenSc()),
+    onTap: (context, _) => WindowsSettingsPane.open(
+      context,
+      '/fullScreenSc',
+      page: () => const FullScreenSc(),
+    ),
   ),
   const SwitchModel(
     title: '竖屏扩大展示',
@@ -471,18 +477,14 @@ List<SettingsModel> get playSettings => [
     ),
   SwitchModel(
     title: '观看人数',
-    subtitle: Pref.hasFullscreenLayout
-        ? '视频全屏的显示由播放器布局独立控制'
-        : '展示同时在看人数',
+    subtitle: Pref.hasFullscreenLayout ? '视频全屏的显示由播放器布局独立控制' : '展示同时在看人数',
     leading: const Icon(Icons.people_outlined),
     setKey: SettingBoxKey.enableOnlineTotal,
     defaultVal: false,
   ),
   SwitchModel(
     title: '弹幕数',
-    subtitle: Pref.hasFullscreenLayout
-        ? '视频全屏的显示由播放器布局独立控制'
-        : '展示当前播放视频的具体弹幕数',
+    subtitle: Pref.hasFullscreenLayout ? '视频全屏的显示由播放器布局独立控制' : '展示当前播放视频的具体弹幕数',
     leading: const Icon(CustomIcons.dm_on),
     setKey: SettingBoxKey.enableDmCount,
     defaultVal: false,
@@ -529,7 +531,6 @@ List<SettingsModel> get playSettings => [
     defaultVal: false,
   ),
 ];
-
 
 Future<void> _showSubtitleDialog(
   BuildContext context,

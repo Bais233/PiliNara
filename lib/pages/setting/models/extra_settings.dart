@@ -15,6 +15,7 @@ import 'package:PiliPlus/pages/common/slide/common_slide_page.dart';
 import 'package:PiliPlus/pages/home/controller.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
@@ -70,7 +71,7 @@ List<SettingsModel> get extraSettings => [
     switchModel: SwitchModel.split(
       defaultVal: false,
       setKey: SettingBoxKey.enableSponsorBlock,
-      onTap: (context) => Get.toNamed('/sponsorBlock'),
+      onTap: (context) => WindowsSettingsPane.open(context, '/sponsorBlock'),
     ),
   ),
   PopupModel<SkipType>(
@@ -86,7 +87,7 @@ List<SettingsModel> get extraSettings => [
     title: 'AI 视频总结',
     leading: const Icon(Icons.auto_awesome),
     getSubtitle: () => '配置 OpenAI 兼容 API 和提示词模板',
-    onTap: (context, _) => Get.toNamed('/aiSetting'),
+    onTap: (context, _) => WindowsSettingsPane.open(context, '/aiSetting'),
   ),
   const SwitchModel(
     title: '禁用 SSL 证书验证',

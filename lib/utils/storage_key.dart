@@ -244,6 +244,7 @@ abstract final class SettingBoxKey {
       windowPosition = 'windowPosition',
       isWindowMaximized = 'isWindowMaximized',
       windowsPrism = 'windowsPrism',
+      windowsGlass = 'windowsGlass',
       showWindowTitleBar = 'showWindowTitleBar',
       desktopVolume = 'desktopVolume',
       showTrayIcon = 'showTrayIcon',

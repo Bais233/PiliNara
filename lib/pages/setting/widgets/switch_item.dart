@@ -1,6 +1,7 @@
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
-import 'package:PiliPlus/common/widgets/windows_prism.dart';
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -93,7 +94,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
     );
 
     final switchBtn = Transform.scale(
-      scale: 0.8,
+      scale: WindowsSettingsPane.of(context) == null ? .8 : 1,
       alignment: .centerRight,
       child: WinSwitch(
         value: val,

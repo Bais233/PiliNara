@@ -1,10 +1,12 @@
 name: Verify Windows packages
 
 on:
-  # Only changes to this check trigger it automatically on the test branch.
-  push:
-    branches: [windows-prism]
-    paths: [.github/workflows/verify_windows_packages.yml]
+  workflow_call:
+    inputs:
+      build_run:
+        description: Run that produced the Windows artifacts
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       build_run:
@@ -32,7 +34,7 @@ jobs:
         run: |
           $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions"
           $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' }
-          $filter = 'branch=windows-prism&status=success&event=workflow_dispatch&per_page=1'
+          $filter = 'branch=windows-prism&status=success&per_page=1'
           $runId = $env:REQUESTED_RUN
           if (!$runId) {
             $runs = Invoke-RestMethod "$api/workflows/win_x64.yml/runs?$filter" -Headers $headers
@@ -40,7 +42,9 @@ jobs:
           }
           if ($runId -notmatch '^\d+$') { throw 'Expected a successful Windows build run ID.' }
           $build = Invoke-RestMethod "$api/runs/$runId" -Headers $headers
-          if ($build.conclusion -ne 'success' -or $build.event -ne 'workflow_dispatch' -or
+          # A reusable job can consume the two uploads after its build job succeeds.
+          $currentRun = "$runId" -eq $env:GITHUB_RUN_ID -and $build.head_sha -eq $env:GITHUB_SHA
+          if ((!$currentRun -and $build.conclusion -ne 'success') -or $build.event -notin @('push', 'workflow_dispatch') -or
               $build.path -ne '.github/workflows/win_x64.yml' -or $build.head_branch -ne 'windows-prism' -or
               $build.head_repository.full_name -ne $env:GITHUB_REPOSITORY) {
             throw 'Unexpected source workflow or revision.'

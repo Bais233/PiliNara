@@ -6,9 +6,12 @@ import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
+import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/home/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
+import 'package:PiliPlus/pages/main/windows_dock.dart';
+import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/desktop/tray_controller.dart';
@@ -44,7 +47,7 @@ class _MainAppState extends PopScopeState<MainApp>
   void initState() {
     super.initState();
     addObserverMobile(this);
-    if (Platform.isMacOS) {
+    if (Platform.isMacOS || Platform.isWindows) {
       HardwareKeyboard.instance.addHandler(_handleKeyEvent);
     }
     if (PlatformUtils.isDesktop) {
@@ -73,7 +76,9 @@ class _MainAppState extends PopScopeState<MainApp>
       }
     }
     if (!_mainController.useSideBar) {
-      if (Pref.autoSideBar) {
+      if (WindowsPrism.enabledOf(context)) {
+        _mainController.useBottomNav = false;
+      } else if (Pref.autoSideBar) {
         _mainController.useBottomNav =
             MediaQuery.widthOf(context) < Pref.sideBarThreshold;
       } else {
@@ -110,7 +115,7 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   void dispose() {
-    if (Platform.isMacOS) {
+    if (Platform.isMacOS || Platform.isWindows) {
       HardwareKeyboard.instance.removeHandler(_handleKeyEvent);
     }
     if (PlatformUtils.isDesktop) {
@@ -124,6 +129,17 @@ class _MainAppState extends PopScopeState<MainApp>
   }
 
   bool _handleKeyEvent(KeyEvent event) {
+    if (Platform.isWindows) {
+      if (event is! KeyDownEvent ||
+          event.logicalKey != LogicalKeyboardKey.comma ||
+          !HardwareKeyboard.instance.isControlPressed ||
+          ModalRoute.of(context)?.isCurrent != true ||
+          !WindowsPrism.enabledOf(context)) {
+        return false;
+      }
+      openSettings(context);
+      return true;
+    }
     return event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.keyR &&
         HardwareKeyboard.instance.isMetaPressed &&
@@ -341,7 +357,38 @@ class _MainAppState extends PopScopeState<MainApp>
     Widget? sideBar;
     Widget? bottomNav;
     final EdgeInsets padding;
-    if (_mainController.useBottomNav) {
+    if (WindowsPrism.enabledOf(context)) {
+      sideBar = SafeArea(
+        right: false,
+        child: Obx(() {
+          final selected = _mainController.selectedIndex.value;
+          final loggedIn = _mainController.accountService.isLogin.value;
+          return WindowsDock(
+            hideLabels: _mainController.hideSideBarLabel,
+            selectedIndex: selected,
+            onSelected: _mainController.setIndex,
+            account: userAvatar(
+              colorScheme: _colorScheme,
+              mainController: _mainController,
+            ),
+            accountLabel: loggedIn ? Pref.userInfoCache?.uname ?? '账号' : '点击登录',
+            onAccount: _mainController.toMinePage,
+            messages: loggedIn ? msgBadge(_mainController) : null,
+            onMessages: () => openMessages(_mainController),
+            onSearch: () => Get.toNamed('/search'),
+            onSettings: () => openSettings(context),
+            destinations: [
+              for (final (i, type) in _mainController.navigationBars.indexed)
+                (
+                  label: type.label,
+                  icon: _buildIcon(type: type, selected: i == selected),
+                ),
+            ],
+          );
+        }),
+      );
+      padding = .only(top: _padding.top, right: _padding.right);
+    } else if (_mainController.useBottomNav) {
       bottomNav = _bottomNav;
       if (bottomNav != null) {
         bottomNav = MediaQuery.removePadding(
@@ -373,7 +420,10 @@ class _MainAppState extends PopScopeState<MainApp>
     child = Material(
       child: Pref.enableGradientBg
           ? Stack(
-              children: [Positioned.fill(child: _gradientBg()), mainLayout],
+              children: [
+                Positioned.fill(child: _gradientBg()),
+                mainLayout,
+              ],
             )
           : mainLayout,
     );

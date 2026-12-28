@@ -1,6 +1,9 @@
 name: Build for Windows x64
 
 on:
+  # Only explicitly marked commits on the Windows test branch build on push.
+  push:
+    branches: [windows-prism]
   workflow_call:
     inputs:
       tag:
@@ -12,13 +15,15 @@ on:
 
 jobs:
   build-windows-app:
-    name: Release Windows x64
+    name: Build Windows x64
+    if: github.event_name != 'push' || (github.repository == 'Bais233/PiliNara' && contains(github.event.head_commit.message, '[windows]'))
     runs-on: windows-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup flutter
         uses: subosito/flutter-action@v2
@@ -61,11 +66,11 @@ jobs:
         shell: pwsh
 
       - name: Release
-        if: ${{ github.event.inputs.tag != '' }}
+        if: ${{ github.event_name != 'push' && github.ref != 'refs/heads/windows-prism' && inputs.tag != '' }}
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.event.inputs.tag }}
-          name: ${{ github.event.inputs.tag }}
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.tag }}
           target_commitish: ${{ github.sha }}
           files: |
             PiliNara_windows_*.zip
@@ -84,3 +89,16 @@ jobs:
           archive: false
           name: Windows-setup-x64-release
           path: PiliNara-Win-Setup/PiliNara_windows_*.exe
+
+      - name: Exercise Windows navigation and settings
+        if: github.repository == 'Bais233/PiliNara' && github.ref == 'refs/heads/windows-prism'
+        run: flutter test --no-pub --reporter expanded test/windows_prism_test.dart test/windows_settings_test.dart
+
+  verify-windows:
+    if: github.repository == 'Bais233/PiliNara' && github.ref == 'refs/heads/windows-prism'
+    needs: build-windows-app
+    permissions:
+      actions: read
+    uses: ./.github/workflows/verify_windows_packages.yml
+    with:
+      build_run: ${{ format('{0}', github.run_id) }}
