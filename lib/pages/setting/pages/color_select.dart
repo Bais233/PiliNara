@@ -77,7 +77,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
 
   @override
   Widget build(BuildContext context) {
-    final grouped = WindowsSettingsPane.of(context) != null;
+    final grouped = WindowsSettingsPane.grouped(context);
     final titleStyle = theme.textTheme.titleMedium!;
     final subTitleStyle = theme.textTheme.labelMedium!.copyWith(
       color: theme.colorScheme.outline,
@@ -85,7 +85,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
     final padding = MediaQuery.viewPaddingOf(
       context,
     ).copyWith(top: 0, bottom: 0);
-    return SimpleScaffold(
+    final page = SimpleScaffold(
       appBar: AppBar(title: const Text('选择应用主题')),
       body: ListView(
         padding: grouped
@@ -191,6 +191,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
         ],
       ),
     );
+    return WindowsSettingsPane.mobileTheme(context, page);
   }
 
   Widget _buildColorPanel() {

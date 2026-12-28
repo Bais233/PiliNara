@@ -243,6 +243,8 @@ abstract final class SettingBoxKey {
       windowSize = 'windowSize',
       windowPosition = 'windowPosition',
       isWindowMaximized = 'isWindowMaximized',
+      androidPrism = 'androidPrism',
+      androidGlass = 'androidGlass',
       windowsPrism = 'windowsPrism',
       windowsGlass = 'windowsGlass',
       showWindowTitleBar = 'showWindowTitleBar',

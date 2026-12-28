@@ -43,6 +43,25 @@ class WindowsSettingsPane extends InheritedWidget {
   static WindowsSettingsPane? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<WindowsSettingsPane>();
 
+  // Phones share the sections and editors but never the desktop Navigator.
+  static bool grouped(BuildContext context) =>
+      of(context) != null || WindowsPrism.mobileOf(context);
+
+  static Widget mobileTheme(BuildContext context, Widget page) {
+    if (!WindowsPrism.mobileOf(context)) return page;
+    final theme = windowsSettingsTheme(Theme.of(context));
+    return Theme(
+      data: theme.copyWith(
+        appBarTheme: theme.appBarTheme.copyWith(
+          toolbarHeight: 56,
+          centerTitle: false,
+          scrolledUnderElevation: 0,
+        ),
+      ),
+      child: page,
+    );
+  }
+
   @override
   bool updateShouldNotify(WindowsSettingsPane old) => old.expanded != expanded;
 

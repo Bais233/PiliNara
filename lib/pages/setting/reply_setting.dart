@@ -1,3 +1,4 @@
+import 'package:PiliPlus/pages/setting/android_settings.dart';
 import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
@@ -70,13 +71,16 @@ class _ReplySettingState extends State<ReplySetting> {
         ),
       ),
     );
-    if (!showAppBar && WindowsSettingsPane.of(context) != null) {
-      return WindowsSettingsList(
+    if (WindowsSettingsPane.grouped(context)) {
+      final page = WindowsSettingsList(
         type: .replySetting,
         models: list,
         extra: _buildLevelSlider(theme),
         footer: tips,
       );
+      return showAppBar
+          ? AndroidSettingsPage(title: page.type.title, child: page)
+          : page;
     }
     return Scaffold(
       resizeToAvoidBottomInset: false,

@@ -139,7 +139,7 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
             : theme.disabledColor,
       ),
     );
-    final pane = WindowsSettingsPane.of(context) != null;
+    final pane = WindowsSettingsPane.grouped(context);
     final width = MediaQuery.widthOf(context);
     if (pane && width >= 520) {
       trailing = Row(

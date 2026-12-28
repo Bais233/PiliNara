@@ -82,6 +82,11 @@ abstract final class Update {
                         style: const TextStyle(fontSize: 20),
                       ),
                       const SizedBox(height: 8),
+                      if (Platform.isAndroid)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 10),
+                          child: Text('此处提供原版 PiliNara 的安装包，无法更新独立的 Prism 测试版。'),
+                        ),
                       Text('${data['body']}'),
                       TextButton(
                         onPressed: () => PageUtils.launchURL(

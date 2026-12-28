@@ -74,8 +74,8 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final grouped = WindowsSettingsPane.of(context) != null;
-    return Scaffold(
+    final grouped = WindowsSettingsPane.grouped(context);
+    final page = Scaffold(
       appBar: AppBar(
         title: const Text('弹幕合并'),
         actions: [
@@ -431,6 +431,7 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
         ],
       ),
     );
+    return WindowsSettingsPane.mobileTheme(context, page);
   }
 
   void _updateBool(VoidCallback updateState, String key, bool value) {

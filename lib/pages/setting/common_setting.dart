@@ -1,3 +1,4 @@
+import 'package:PiliPlus/pages/setting/android_settings.dart';
 import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/models/common/setting_type.dart';
@@ -52,12 +53,15 @@ class _CommonSettingState extends State<CommonSetting> {
   @override
   Widget build(BuildContext context) {
     final showAppBar = widget.showAppBar;
-    if (!showAppBar && WindowsSettingsPane.of(context) != null) {
-      return WindowsSettingsList(
+    if (WindowsSettingsPane.grouped(context)) {
+      final page = WindowsSettingsList(
         type: widget.settingType,
         models: settings,
         header: widget.header,
       );
+      return showAppBar
+          ? AndroidSettingsPage(title: page.type.title, child: page)
+          : page;
     }
     return SimpleScaffold(
       appBar: showAppBar ? AppBar(title: Text(widget.settingType.title)) : null,

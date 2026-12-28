@@ -1,3 +1,4 @@
+import 'package:PiliPlus/pages/setting/android_settings.dart';
 import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
@@ -158,8 +159,78 @@ class _SettingPageState extends State<SettingPage> {
     ),
   );
 
+  Widget _mobileGroup(String label, List<SettingType> types) =>
+      WindowsSettingsGroup(
+        label: label,
+        children: [
+          for (final type in types)
+            ListTile(
+              key: ValueKey(type),
+              leading: _items.firstWhere((item) => item.type == type).icon,
+              title: Text(type.title),
+              trailing: const Icon(Icons.chevron_right_rounded, size: 20),
+              onTap: () => _toPage(type),
+            ),
+        ],
+      );
+
+  Widget _mobileSettings() => AndroidSettingsPage(
+    title: '设置',
+    child: ListView(
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 22),
+      children: [
+        Builder(
+          builder: (context) {
+            final theme = Theme.of(context);
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 22),
+              child: Material(
+                color: theme.colorScheme.onSurface.withValues(alpha: .075),
+                shape: const StadiumBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => Get.toNamed('/settingsSearch'),
+                  child: SizedBox(
+                    height: 48,
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 17),
+                        Icon(
+                          Icons.search_rounded,
+                          size: 22,
+                          color: theme.colorScheme.outline,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          '搜索设置',
+                          style: theme.textTheme.bodyLarge!.copyWith(
+                            color: theme.colorScheme.outline,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+        _mobileGroup('', const [.styleSetting, .privacySetting]),
+        _mobileGroup('播放', const [.videoSetting, .playSetting, .dmSetting]),
+        _mobileGroup('内容', const [
+          .recommendSetting,
+          .dynamicsSetting,
+          .replySetting,
+        ]),
+        _mobileGroup('更多', const [.extraSetting, .webdavSetting, .about]),
+        _accountGroup(),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (WindowsPrism.mobileOf(context)) return _mobileSettings();
     if (WindowsPrism.enabledOf(context)) {
       return WindowsSettings(
         selected: _type,
@@ -202,7 +273,7 @@ class _SettingPageState extends State<SettingPage> {
   }
 
   void _toPage(SettingType type) {
-    if (_isPortrait) {
+    if (_isPortrait || WindowsPrism.mobileOf(context)) {
       Get.to(
         () => switch (type) {
           .dynamicsSetting => const DynamicsSetting(),

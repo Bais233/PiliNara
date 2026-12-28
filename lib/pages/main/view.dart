@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:PiliPlus/pages/main/android_dock.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
@@ -172,8 +173,20 @@ class _MainAppState extends PopScopeState<MainApp>
 
   Widget? get _bottomNav {
     Widget? bottomNav;
-    if (_mainController.navigationBars.length > 1) {
-      if (_mainController.floatingNavBar) {
+    final mobile = WindowsPrism.mobileOf(context);
+    if (mobile || _mainController.navigationBars.length > 1) {
+      if (mobile) {
+        bottomNav = Obx(
+          () => AndroidDock(
+            destinations: _mainController.navigationBars,
+            selectedIndex: _mainController.selectedIndex.value,
+            onSelected: _mainController.setIndex,
+            onSettings: () => openSettings(context),
+            badgeMode: _mainController.dynamicBadgeMode,
+            unread: _mainController.dynCount.value,
+          ),
+        );
+      } else if (_mainController.floatingNavBar) {
         bottomNav = Obx(
           () => FloatingNavigationBar(
             onDestinationSelected: _mainController.setIndex,

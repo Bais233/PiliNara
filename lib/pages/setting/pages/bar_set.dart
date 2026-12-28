@@ -146,11 +146,12 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
 
   @override
   Widget build(BuildContext context) {
-    final grouped = WindowsSettingsPane.of(context) != null;
+    final grouped = WindowsSettingsPane.grouped(context);
     final empty =
-        defaultTargetPlatform == TargetPlatform.windows &&
+        (defaultTargetPlatform == TargetPlatform.windows ||
+            defaultTargetPlatform == TargetPlatform.android) &&
         !list.any((item) => item.second);
-    return SimpleScaffold(
+    final page = SimpleScaffold(
       appBar: AppBar(
         title: Text('$title编辑'),
         actions: [
@@ -190,5 +191,6 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
                   .toList(),
             ),
     );
+    return WindowsSettingsPane.mobileTheme(context, page);
   }
 }

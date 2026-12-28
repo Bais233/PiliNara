@@ -167,9 +167,12 @@ List<SettingsModel> get styleSettings => [
     setKey: SettingBoxKey.enableGradientBg,
     defaultVal: false,
   ),
-  const SwitchModel(
+  SwitchModel(
     title: '悬浮底栏',
-    leading: Icon(MdiIcons.soundbar),
+    subtitle: defaultTargetPlatform == TargetPlatform.android
+        ? '仅在关闭 PrismUI 控件后使用'
+        : null,
+    leading: const Icon(MdiIcons.soundbar),
     setKey: SettingBoxKey.floatingNavBar,
     defaultVal: false,
     needReboot: true,
@@ -481,6 +484,23 @@ List<SettingsModel> get styleSettings => [
     defaultVal: false,
     onChanged: (value) => Get.find<MainController>().directExitOnBack = value,
   ),
+  if (defaultTargetPlatform == TargetPlatform.android) ...[
+    const SwitchModel(
+      title: 'PrismUI 控件',
+      subtitle: '使用悬浮导航和分组设置，关闭后恢复原版界面',
+      leading: Icon(Icons.tune_rounded),
+      setKey: SettingBoxKey.androidPrism,
+      defaultVal: true,
+      onChanged: _onPrismChanged,
+    ),
+    const SwitchModel(
+      title: '液态玻璃',
+      subtitle: '关闭后，PrismUI 悬浮导航使用不透明背景',
+      leading: Icon(Icons.blur_on_rounded),
+      setKey: SettingBoxKey.androidGlass,
+      defaultVal: true,
+    ),
+  ],
   if (defaultTargetPlatform == TargetPlatform.windows) ...[
     const SwitchModel(
       title: 'PrismUI 控件',
@@ -488,7 +508,7 @@ List<SettingsModel> get styleSettings => [
       leading: Icon(Icons.tune_rounded),
       setKey: SettingBoxKey.windowsPrism,
       defaultVal: true,
-      onChanged: _onWindowsPrismChanged,
+      onChanged: _onPrismChanged,
     ),
     const SwitchModel(
       title: '液态玻璃',
@@ -506,7 +526,7 @@ List<SettingsModel> get styleSettings => [
     ),
 ];
 
-void _onWindowsPrismChanged(bool _) {
+void _onPrismChanged(bool _) {
   // Search and settings use different routes. Show the new layout immediately
   // so an old full-screen search or an unanchored side pane cannot cover it.
   if (Get.currentRoute == '/settingsSearch') Get.back();

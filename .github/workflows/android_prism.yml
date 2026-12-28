@@ -1,0 +1,66 @@
+name: Android Prism
+
+on:
+  push:
+    branches: [android-prism]
+
+permissions:
+  contents: read
+
+jobs:
+  phone:
+    if: github.repository == 'Bais233/PiliNara' && github.ref == 'refs/heads/android-prism' && contains(github.event.head_commit.message, '[android]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+      - name: Apply upstream Android SDK and Material patches
+        shell: pwsh
+        run: lib/scripts/patch.ps1 android
+      - name: Flutter touch and regression tests
+        run: |
+          set -euo pipefail
+          # Only the temporary Linux test copy skips the Linux desktop hook.
+          # The APK is built from the real project with all native plugins.
+          work=$(mktemp -d "$RUNNER_TEMP/tests.XXXXXX")
+          cp -R lib test assets pubspec.yaml pubspec.lock analysis_options.yaml "$work/"
+          cd "$work"
+          printf '\nhooks:\n  user_defines:\n    cnativeapi:\n      skip_platforms: [linux]\n' >> pubspec.yaml
+          flutter pub get --offline
+          flutter test --no-pub --reporter expanded
+      - name: Use upstream version and commit metadata
+        shell: pwsh
+        run: lib/scripts/build.ps1 android
+      - name: Build a universal release APK with a disposable test identity
+        run: bash tool/android_prism/build.sh
+      - name: Verify package, API 28 compatibility, native libraries and signature
+        run: bash tool/android_prism/verify.sh
+      - name: Save installable APK
+        uses: actions/upload-artifact@v7
+        with:
+          path: PiliNara-Prism-*.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+      - name: Android 9 emulator, cold launch and touch navigation
+        timeout-minutes: 18
+        run: bash tool/android_prism/emulator.sh
+      - name: Save test evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Android-9-checks
+          path: android-checks/
+          if-no-files-found: ignore
+          retention-days: 30

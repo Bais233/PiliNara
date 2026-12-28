@@ -94,7 +94,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
     );
 
     final switchBtn = Transform.scale(
-      scale: WindowsSettingsPane.of(context) == null ? .8 : 1,
+      scale: !WindowsSettingsPane.grouped(context) ? .8 : 1,
       alignment: .centerRight,
       child: WinSwitch(
         value: val,

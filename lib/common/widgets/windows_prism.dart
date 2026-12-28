@@ -5,34 +5,57 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 import 'package:prism_ui/prism_ui.dart' as prism;
 
-/// Inserted only in the Windows app builder, below UI scaling and above the
-/// existing Navigator. Toggling controls must not replace the Navigator.
+/// Shared controls live above the Navigator. The desktop layout remains
+/// opt-in so enabling Prism on a phone never creates a desktop side pane.
 class WindowsPrism extends StatelessWidget {
   const WindowsPrism({
     super.key,
     required this.enabled,
     required this.child,
     this.glass = true,
+    this.androidSdk,
   });
 
+  final int? androidSdk;
   final bool glass;
 
   final bool enabled;
   final Widget child;
 
-  static bool enabledOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_UsePrism>()?.enabled ?? false;
+  static _UsePrism? _scopeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_UsePrism>();
+
+  static bool controlsOf(BuildContext context) =>
+      _scopeOf(context)?.enabled ?? false;
+
+  static bool enabledOf(BuildContext context) => switch (_scopeOf(context)) {
+    _UsePrism(enabled: true, mobile: false) => true,
+    _ => false,
+  };
+
+  static bool mobileOf(BuildContext context) => switch (_scopeOf(context)) {
+    _UsePrism(enabled: true, mobile: true) => true,
+    _ => false,
+  };
 
   @override
   Widget build(BuildContext context) => prism.ViewScope(
     size: MediaQuery.sizeOf(context),
-    isMobile: false,
+    isMobile: androidSdk != null,
     child: _UsePrism(
       enabled: enabled,
+      mobile: androidSdk != null,
       child: prism.LiquidGlassScope(
         enabled: enabled && glass,
+        quality: androidSdk == null ? .ultra : .standard,
         child: prism.LiquidGlassHost(
-          enabled: enabled && glass && ImageFilter.isShaderFilterSupported,
+          // Android 9 and Skia use Prism's painted tint and rim. Never
+          // capture the scrolling video feed on these devices.
+          enabled:
+              enabled &&
+              glass &&
+              (androidSdk == null || androidSdk! > 28) &&
+              ImageFilter.isShaderFilterSupported,
           child: _Palette(child: child),
         ),
       ),
@@ -41,10 +64,16 @@ class WindowsPrism extends StatelessWidget {
 }
 
 class _UsePrism extends InheritedWidget {
-  const _UsePrism({required this.enabled, required super.child});
+  const _UsePrism({
+    required this.enabled,
+    required this.mobile,
+    required super.child,
+  });
+  final bool mobile;
   final bool enabled;
   @override
-  bool updateShouldNotify(_UsePrism oldWidget) => enabled != oldWidget.enabled;
+  bool updateShouldNotify(_UsePrism oldWidget) =>
+      enabled != oldWidget.enabled || mobile != oldWidget.mobile;
 }
 
 /// Map the actual app palette (including dynamic and pure-black themes).
@@ -130,7 +159,7 @@ class WinPress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!WindowsPrism.enabledOf(context)) {
+    if (!WindowsPrism.controlsOf(context)) {
       return InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
@@ -164,7 +193,7 @@ class WinSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!WindowsPrism.enabledOf(context)) {
+    if (!WindowsPrism.controlsOf(context)) {
       return Switch(value: value, onChanged: onChanged);
     }
     // The original switch theme uses zero padding and a 52 x 32 track.
@@ -193,7 +222,7 @@ class WinCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!WindowsPrism.enabledOf(context)) {
+    if (!WindowsPrism.controlsOf(context)) {
       return Checkbox(value: value, onChanged: onChanged);
     }
     final theme = Theme.of(context);
@@ -247,7 +276,7 @@ class WinSlider extends StatelessWidget {
     final steps = divisions;
     // Continuous sliders must keep the original 5% arrow-key step, labels
     // and semantics. Prism's continuous controls use a different step size.
-    if (!WindowsPrism.enabledOf(context) || steps == null) {
+    if (!WindowsPrism.controlsOf(context) || steps == null) {
       return Slider(
         value: value,
         min: min,
@@ -329,7 +358,7 @@ class WinProgress extends StatelessWidget {
   final double? value;
 
   @override
-  Widget build(BuildContext context) => WindowsPrism.enabledOf(context)
+  Widget build(BuildContext context) => WindowsPrism.controlsOf(context)
       ? _localPalette(context, prism.LinearProgressIndicator(value: value))
       : LinearProgressIndicator(value: value);
 }
@@ -339,7 +368,7 @@ class WinLoading extends StatelessWidget {
   final Widget original;
 
   @override
-  Widget build(BuildContext context) => WindowsPrism.enabledOf(context)
+  Widget build(BuildContext context) => WindowsPrism.controlsOf(context)
       ? _localPalette(
           context,
           const prism.ActivityIndicator(size: 40, semanticLabel: '加载中'),

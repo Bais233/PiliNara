@@ -184,8 +184,8 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final grouped = WindowsSettingsPane.of(context) != null;
-    return SimpleScaffold(
+    final grouped = WindowsSettingsPane.grouped(context);
+    final page = SimpleScaffold(
       appBar: AppBar(
         title: const Text('倍速设置'),
         actions: [
@@ -316,5 +316,6 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
         ),
       ),
     );
+    return WindowsSettingsPane.mobileTheme(context, page);
   }
 }

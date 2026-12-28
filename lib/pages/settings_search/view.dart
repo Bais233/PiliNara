@@ -71,8 +71,8 @@ class _SettingsSearchPageState
 
   @override
   Widget build(BuildContext context) {
-    final pane = WindowsSettingsPane.of(context) != null;
-    return SimpleScaffold(
+    final pane = WindowsSettingsPane.grouped(context);
+    final page = SimpleScaffold(
       appBar: AppBar(
         actions: [
           IconButton(
@@ -152,6 +152,7 @@ class _SettingsSearchPageState
         ),
       ),
     );
+    return WindowsSettingsPane.mobileTheme(context, page);
   }
 
   late final gridDelegate = SliverSimpleGridDelegateWithMaxCrossAxisExtent_(

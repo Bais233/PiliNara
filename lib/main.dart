@@ -360,6 +360,8 @@ class MyApp extends StatelessWidget {
 
     if (Platform.isWindows) {
       child = WindowsControls(child: child!);
+    } else if (Platform.isAndroid) {
+      child = PrismControls(androidSdk: DeviceUtils.sdkInt, child: child!);
     }
 
     if (uiScale != 1.0) {
@@ -453,34 +455,44 @@ class _CustomHttpOverrides extends HttpOverrides {
   }
 }
 
-/// Watch only the desktop appearance preferences. Keep the subscription stable
-/// while the window is being resized, and keep all routes mounted on changes.
-class WindowsControls extends StatefulWidget {
-  const WindowsControls({super.key, required this.child});
+class WindowsControls extends PrismControls {
+  const WindowsControls({super.key, required super.child});
+}
 
+/// Watch only this platform's appearance preferences. Keep the subscription
+/// stable through rotations and all routes mounted when preferences change.
+class PrismControls extends StatefulWidget {
+  const PrismControls({super.key, this.androidSdk, required this.child});
+
+  final int? androidSdk;
   final Widget child;
 
   @override
-  State<WindowsControls> createState() => _WindowsControlsState();
+  State<PrismControls> createState() => _PrismControlsState();
 }
 
-class _WindowsControlsState extends State<WindowsControls> {
+class _PrismControlsState extends State<PrismControls> {
+  late final _prism = widget.androidSdk == null
+      ? SettingBoxKey.windowsPrism
+      : SettingBoxKey.androidPrism;
+  late final _glass = widget.androidSdk == null
+      ? SettingBoxKey.windowsGlass
+      : SettingBoxKey.androidGlass;
   late final _changes = GStorage.setting.watch().where(
-    (change) =>
-        change.key == SettingBoxKey.windowsPrism ||
-        change.key == SettingBoxKey.windowsGlass,
+    (change) => change.key == _prism || change.key == _glass,
   );
 
   @override
   Widget build(BuildContext context) => StreamBuilder(
     stream: _changes,
     builder: (context, _) => WindowsPrism(
+      androidSdk: widget.androidSdk,
       enabled: GStorage.setting.get(
-        SettingBoxKey.windowsPrism,
+        _prism,
         defaultValue: true,
       ),
       glass: GStorage.setting.get(
-        SettingBoxKey.windowsGlass,
+        _glass,
         defaultValue: true,
       ),
       child: widget.child,

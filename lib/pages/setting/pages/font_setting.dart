@@ -191,9 +191,9 @@ class _FontSettingPageState extends State<FontSettingPage> {
   @override
   Widget build(BuildContext context) {
     final customFonts = FontUtils.customFonts.keys.toList();
-    return SimpleScaffold(
+    final page = SimpleScaffold(
       appBar: AppBar(
-        title: WindowsSettingsPane.of(context) == null
+        title: !WindowsSettingsPane.grouped(context)
             ? null
             : const Text('字体设置'),
         actions: [
@@ -425,6 +425,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
         ),
       ),
     );
+    return WindowsSettingsPane.mobileTheme(context, page);
   }
 
   /// 可搜索虚拟化字体选择器：已导入字体置顶并附移除操作，系统字体按各自族名预览

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/pages/setting/android_settings.dart';
 import 'package:PiliPlus/pages/setting/windows_routes.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
@@ -62,13 +63,16 @@ class _DynamicsSettingState extends State<DynamicsSetting> {
         ),
       ),
     );
-    if (!showAppBar && WindowsSettingsPane.of(context) != null) {
-      return WindowsSettingsList(
+    if (WindowsSettingsPane.grouped(context)) {
+      final page = WindowsSettingsList(
         type: .dynamicsSetting,
         models: list,
 
         footer: tips,
       );
+      return showAppBar
+          ? AndroidSettingsPage(title: page.type.title, child: page)
+          : page;
     }
     return Scaffold(
       resizeToAvoidBottomInset: false,

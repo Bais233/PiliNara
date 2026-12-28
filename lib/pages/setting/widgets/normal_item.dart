@@ -45,7 +45,7 @@ class _NormalItemState extends State<NormalItem> {
       );
     }
     final indicator =
-        WindowsSettingsPane.of(context) != null && widget.onTap != null;
+        WindowsSettingsPane.grouped(context) && widget.onTap != null;
     final trailing = widget.getTrailing?.call(theme);
     return ListTile(
       contentPadding: widget.contentPadding,
