@@ -51,7 +51,7 @@ test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 28
 adb shell getprop ro.product.cpu.abi
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
-adb shell wm size 720x1440
+adb shell wm size 720x1280
 adb shell wm density 320
 adb shell svc wifi disable
 adb shell svc data disable
