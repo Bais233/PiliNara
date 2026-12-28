@@ -12,9 +12,24 @@ export ANDROID_SERIAL=emulator-5554
 # Google APIs image uses the stable SDK license on GitHub-hosted runners.
 image='system-images;android-28;google_apis;x86_64'
 sdkmanager --channel=0 --install "emulator" "$image"
-echo no | avdmanager create avd --name prism28 --package "$image" --device pixel_2
+# Current avdmanager and emulator releases can pick different XDG defaults
+# on Linux. Keep the generated device and its index in the same scratch dir.
+export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+device="$ANDROID_AVD_HOME/prism28.avd"
+avdmanager create avd --name prism28 --path "$device" --package "$image" \
+  --device pixel_2 --force <<< no
+test -s "$device/config.ini"
+if [[ ! -s "$ANDROID_AVD_HOME/prism28.ini" ]]; then
+  printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-28\n' "$device" \
+    > "$ANDROID_AVD_HOME/prism28.ini"
+fi
+emulator -list-avds | tee "$RUNNER_TEMP/devices.txt"
+grep -qx prism28 "$RUNNER_TEMP/devices.txt"
 adb start-server
-emulator @prism28 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot \
+emulator -avd prism28 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot \
   -no-metrics -accel on -gpu swiftshader_indirect -cores 2 -memory 2048 \
   > "$RUNNER_TEMP/avd.log" 2>&1 &
 pid=$!
