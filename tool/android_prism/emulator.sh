@@ -55,8 +55,9 @@ adb shell wm size 720x1440
 adb shell wm density 320
 adb shell svc wifi disable
 adb shell svc data disable
-adb shell settings put global airplane_mode_on 1
-adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true
+# The Android 9 shell cannot broadcast AIRPLANE_MODE. The two data
+# services above can be turned off without any privileged operation.
+sleep 2
 adb install "$APK"
 adb logcat -c
 python3 tool/android_prism/touch.py
