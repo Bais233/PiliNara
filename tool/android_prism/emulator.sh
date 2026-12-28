@@ -8,8 +8,10 @@ sudo chgrp "$(id -gn)" /dev/kvm
 sudo chmod g+rw /dev/kvm
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 export ANDROID_SERIAL=emulator-5554
-image='system-images;android-28;default;x86_64'
-sdkmanager --install "emulator" "$image"
+# The AOSP r04 image requests the preview SDK license. The API 28
+# Google APIs image uses the stable SDK license on GitHub-hosted runners.
+image='system-images;android-28;google_apis;x86_64'
+sdkmanager --channel=0 --install "emulator" "$image"
 echo no | avdmanager create avd --name prism28 --package "$image" --device pixel_2
 adb start-server
 emulator @prism28 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot \
@@ -38,6 +40,8 @@ adb shell wm size 720x1440
 adb shell wm density 320
 adb shell svc wifi disable
 adb shell svc data disable
+adb shell settings put global airplane_mode_on 1
+adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true
 adb install "$APK"
 adb logcat -c
 python3 tool/android_prism/touch.py
