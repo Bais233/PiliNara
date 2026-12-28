@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:PiliPlus/pages/main/android_dock.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
@@ -10,6 +9,7 @@ import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/common/widgets/windows_prism.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/home/view.dart';
+import 'package:PiliPlus/pages/main/android_dock.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/main/windows_dock.dart';
 import 'package:PiliPlus/pages/setting/windows_routes.dart';
@@ -17,6 +17,7 @@ import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/desktop/tray_controller.dart';
 import 'package:PiliPlus/utils/desktop/window_controller.dart';
+import 'package:PiliPlus/utils/device_utils.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -442,7 +443,10 @@ class _MainAppState extends PopScopeState<MainApp>
           : mainLayout,
     );
 
-    if (PlatformUtils.isMobile) {
+    // The app-level annotation keeps the system keys visible on Android 9
+    // and earlier, including when a different route covers this page.
+    if (PlatformUtils.isMobile &&
+        (!Platform.isAndroid || DeviceUtils.sdkInt >= 29)) {
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,

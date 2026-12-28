@@ -157,6 +157,7 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 
   Widget searchBar() {
+    final phone = WindowsPrism.mobileOf(context);
     const borderRadius = BorderRadius.all(Radius.circular(25));
     return Expanded(
       child: SizedBox(
@@ -186,12 +187,15 @@ class _HomePageState extends CommonPageState<HomePage>
                 const SizedBox(width: 10),
                 Expanded(
                   child: Obx(
-                    () => Text(
-                      _homeController.defaultSearch.value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: _colorScheme.outline),
-                    ),
+                    () {
+                      final hint = _homeController.defaultSearch.value;
+                      return Text(
+                        phone && hint.isEmpty ? '搜索视频、番剧或 UP 主' : hint,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: _colorScheme.outline),
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(width: 5),

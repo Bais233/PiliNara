@@ -495,7 +495,46 @@ class _PrismControlsState extends State<PrismControls> {
         _glass,
         defaultValue: true,
       ),
-      child: widget.child,
+      child: switch (widget.androidSdk) {
+        final int sdk when sdk < 29 => _LegacyAndroidBars(
+          sdk: sdk,
+          child: widget.child,
+        ),
+        _ => widget.child,
+      },
     ),
   );
+}
+
+/// Before API 29 Flutter does not enable edge-to-edge. A transparent
+/// navigation bar can show the window's white background with white keys,
+/// particularly after the keyboard closes or the app changes themes.
+/// Cover the whole Navigator so a pushed route keeps the bottom annotation.
+class _LegacyAndroidBars extends StatelessWidget {
+  const _LegacyAndroidBars({required this.sdk, required this.child});
+
+  final int sdk;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final darkBar =
+        sdk < 26 ||
+        brightness == Brightness.dark ||
+        MediaQuery.viewInsetsOf(context).bottom > 0;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarBrightness: brightness,
+        statusBarIconBrightness: brightness.reverse,
+        systemNavigationBarColor: darkBar ? Colors.black : Colors.white,
+        systemNavigationBarIconBrightness: darkBar
+            ? Brightness.light
+            : Brightness.dark,
+        systemNavigationBarDividerColor: darkBar ? Colors.black : Colors.white,
+      ),
+      child: child,
+    );
+  }
 }

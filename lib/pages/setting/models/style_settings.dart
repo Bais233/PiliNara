@@ -170,7 +170,7 @@ List<SettingsModel> get styleSettings => [
   SwitchModel(
     title: '悬浮底栏',
     subtitle: defaultTargetPlatform == TargetPlatform.android
-        ? '仅在关闭 PrismUI 控件后使用'
+        ? '仅在原版界面生效'
         : null,
     leading: const Icon(MdiIcons.soundbar),
     setKey: SettingBoxKey.floatingNavBar,
@@ -495,7 +495,7 @@ List<SettingsModel> get styleSettings => [
     ),
     const SwitchModel(
       title: '液态玻璃',
-      subtitle: '关闭后，PrismUI 悬浮导航使用不透明背景',
+      subtitle: '关闭后，悬浮导航使用不透明背景',
       leading: Icon(Icons.blur_on_rounded),
       setKey: SettingBoxKey.androidGlass,
       defaultVal: true,

@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import re
+import struct
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -71,6 +72,24 @@ def tap(nodes, label, x, y):
     shell('input', 'tap', str(int(2*x)), str(int(2*y)))
 
 
+def check_system_keys(name):
+    # Android 9 uses three neutral system keys. Sample the center of each
+    # third-button area in the emulator framebuffer, excluding app content.
+    raw = adb('exec-out', 'screencap')
+    width, height, fmt = struct.unpack_from('<III', raw)
+    assert fmt in (1, 2) and len(raw) >= width * height * 4
+    rgba = memoryview(raw)[-width * height * 4:]
+    for button in range(1, 4):
+        center = width * button // 4
+        radius = width // 14
+        values = [rgba[4 * (y * width + x) + 1]
+                  for y in range(height * 94 // 100, height * 99 // 100, 2)
+                  for x in range(center - radius, center + radius, 2)]
+        # White keys on a white window leave only a faint grey shadow.
+        assert max(values) - min(values) > 90, (name, button, min(values), max(values))
+    print('Verified system navigation contrast:', name, flush=True)
+
+
 def back():
     shell('input', 'keyevent', 'KEYCODE_BACK')
     time.sleep(1)
@@ -112,16 +131,19 @@ try:
     home = capture('07-relaunch')
     tap(home, '设置', 320, 551)
     time.sleep(1.5)
+    tap([], '外观设置', 155, 183)
+    verify_switch(capture('07b-persisted'), '液态玻璃', False)
+    back()
     tap([], '搜索设置', 155, 112)
     capture('08-settings-search')
     shell('input', 'text', 'PrismUI')
     results = capture('09-search-result')
-    verify_switch(results, '液态玻璃', False)
     verify_switch(results, 'PrismUI 控件', True)
     # Check one real, app-scoped Android launcher shortcut.
     print(shell('am', 'start', '-W', '-a', package+'.SHORTCUT',
                 '-d', 'bilibili://download', '-p', package), flush=True)
     require(capture('10-downloads'), '离线缓存', '新建文件夹')
+    check_system_keys('light after keyboard')
 
     # Follow the same touch path a user takes to switch themes, turn Prism
     # off, and find the switch again from the original Android layout.
@@ -141,6 +163,7 @@ try:
     time.sleep(1.5)
     tap([], '液态玻璃', 155, 207)
     dark = capture('13-dark-appearance')
+    check_system_keys('dark settings')
     verify_switch(dark, '液态玻璃', True)
     tap(dark, 'PrismUI 控件', 140, 128)
     capture('14-original-appearance')
@@ -151,11 +174,12 @@ try:
     time.sleep(2)
     shell('input', 'text', 'PrismUI')
     original = capture('16-original-search')
-    tap(original, 'PrismUI 控件', 145, 176)
+    tap(original, 'PrismUI 控件', 145, 125)
     restored = capture('17-prism-restored')
     require(restored, '搜索设置', '外观设置')
     back()
     mine = capture('18-dark-glass-dock')
+    check_system_keys('dark after keyboard')
     require(mine, '首页', '我的', '离线缓存')
     tap(mine, '动态', 147, 551)
     capture('19-dynamics')

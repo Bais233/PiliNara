@@ -218,10 +218,12 @@ void main() {
         if (type != SettingType.webdavSetting && type != SettingType.about) {
           final list = find.byType(WindowsSettingsList);
           expect(tester.widget<WindowsSettingsList>(list).type, type);
-          final scrollable = find.descendant(
-            of: list,
-            matching: find.byType(Scrollable),
-          ).first;
+          final scrollable = find
+              .descendant(
+                of: list,
+                matching: find.byType(Scrollable),
+              )
+              .first;
           final position = tester.state<ScrollableState>(scrollable).position;
           for (var n = 0; n < 60 && position.extentAfter > 0; n++) {
             position.jumpTo(
@@ -308,6 +310,35 @@ void main() {
       expect(Get.currentRoute, '/settingsSearch');
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
+    },
+    variant: android,
+  );
+
+  testWidgets(
+    'API 28 keeps navigation keys visible across the keyboard and pushed routes',
+    (tester) async {
+      await start(tester, mode: ThemeMode.light);
+      void expectBar(Color color, Brightness icons) {
+        final style = SystemChrome.latestStyle!;
+        expect(style.systemNavigationBarColor, color);
+        expect(style.systemNavigationBarIconBrightness, icons);
+      }
+
+      expectBar(Colors.white, Brightness.dark);
+      await tap(tester, settings);
+      await tap(tester, find.text('搜索设置'));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+      await tester.pumpAndSettle();
+      expectBar(Colors.black, Brightness.light);
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      expectBar(Colors.white, Brightness.dark);
+      await back(tester);
+      Get.changeThemeMode(ThemeMode.dark);
+      await tester.pumpAndSettle();
+      expectBar(Colors.black, Brightness.light);
+      await tap(tester, find.text('外观设置'));
+      expectBar(Colors.black, Brightness.light);
     },
     variant: android,
   );
