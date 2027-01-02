@@ -114,34 +114,60 @@ abstract final class GStorage {
     });
   }
 
-  static Future<void> importAllSettings(String data) =>
-      importAllJsonSettings(jsonDecode(data));
+  static Future<void> importAllSettings(String data) async {
+    final decoded = jsonDecode(data);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('请选择设置备份文件');
+    }
+    await importAllJsonSettings(decoded);
+  }
 
-  static Future<List<void>> importAllJsonSettings(
-    Map<String, dynamic> map,
-  ) {
-    final futures = <Future<void>>[
-      setting.clear().then((_) => setting.putAll(map[setting.name])),
-      video.clear().then((_) => video.putAll(map[video.name])),
-    ];
+  static Future<void> importAllJsonSettings(Map<String, dynamic> map) async {
+    Map<String, dynamic> section(String name) {
+      final value = map[name];
+      if (value is! Map<String, dynamic> ||
+          value.keys.any((key) => utf8.encode(key).length > 255)) {
+        throw FormatException('设置备份中的 $name 格式不正确');
+      }
+      return value;
+    }
 
-    // 导入 localCache 数据（如果存在）
+    final settings = section(setting.name);
+    final videos = section(video.name);
+    final cache = <String, dynamic>{};
     if (map.containsKey(localCache.name)) {
-      final localCacheMap = map[localCache.name] as Map<String, dynamic>;
-      for (final entry in localCacheMap.entries) {
-        if (!exportableLocalCacheKeys.contains(entry.key)) {
-          continue;
+      for (final entry in section(localCache.name).entries) {
+        if (!exportableLocalCacheKeys.contains(entry.key)) continue;
+        final value = entry.value;
+        final valid = switch (entry.key) {
+          'historyPause' => value is bool,
+          'blackMids' || 'dynamicsBlockedMids' =>
+            value is List && value.every((id) => id is int),
+          _ =>
+            value is Map &&
+                value.keys.every(
+                  (id) => id is String && int.tryParse(id) != null,
+                ),
+        };
+        if (!valid) {
+          throw FormatException('设置备份中的 ${entry.key} 格式不正确');
         }
-        futures.add(
-          localCache.put(
-            entry.key,
-            _decodeLocalCacheValue(entry.key, entry.value),
-          ),
-        );
+        cache[entry.key] = _decodeLocalCacheValue(entry.key, value);
       }
     }
 
-    return Future.wait(futures);
+    // Validate the full settings section before scheduling any Hive writes.
+    final staleSettings = setting.keys
+        .where((key) => !settings.containsKey(key))
+        .toList();
+    final staleVideos = video.keys
+        .where((key) => !videos.containsKey(key))
+        .toList();
+    await setting.putAll(settings);
+    await video.putAll(videos);
+    if (cache.isNotEmpty) await localCache.putAll(cache);
+    await setting.deleteAll(staleSettings);
+    await video.deleteAll(staleVideos);
   }
 
   static void regAdapter() {

@@ -9,10 +9,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 class WebDavSettingPage extends StatefulWidget {
-  const WebDavSettingPage({
-    super.key,
-    this.showAppBar = true,
-  });
+  const WebDavSettingPage({super.key, this.showAppBar = true});
 
   final bool showAppBar;
 
@@ -112,7 +109,33 @@ class _WebDavSettingPageState extends State<WebDavSettingPage> {
                         borderRadius: Style.mdRadius,
                       ),
                     ),
-                    onPressed: WebDav().restore,
+                    onPressed: () => WebDav().restore(
+                      confirmLegacy: () async {
+                        if (!mounted) return false;
+                        return await showDialog<bool>(
+                              context: context,
+                              builder: (dialogContext) => AlertDialog(
+                                title: const Text('未找到 Prism 专用备份'),
+                                content: const Text(
+                                  '是否读取原版或早期 Prism 的共享备份并恢复设置？',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(dialogContext, false),
+                                    child: const Text('取消'),
+                                  ),
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(dialogContext, true),
+                                    child: const Text('恢复旧备份'),
+                                  ),
+                                ],
+                              ),
+                            ) ??
+                            false;
+                      },
+                    ),
                     child: const Text('恢复设置'),
                   ),
                 ),

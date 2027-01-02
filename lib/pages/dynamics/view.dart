@@ -175,6 +175,13 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
         child: Row(
           children: [
             ?leading,
+            if (_mainController.navigationBars.length == 1 &&
+                _mainController.useBottomNav)
+              IconButton(
+                tooltip: '我的',
+                onPressed: _mainController.toMinePage,
+                icon: const Icon(Icons.person_outline),
+              ),
             Expanded(
               child: TabBar(
                 dividerHeight: 0,
